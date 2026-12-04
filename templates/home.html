@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Início | Estante{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Um espaço para suas próximas leituras</p>
+  <h1>Boas histórias começam<br>em uma estante.</h1>
+  {% if user.is_authenticated %}
+    <p>Olá, {{ user.get_short_name }}. Você entrou no Estante.</p>
+    <p class="account-label">Seu perfil: {{ user.get_role_display }}</p>
+  {% else %}
+    <p>Crie sua conta de leitor para acessar o sistema da biblioteca.</p>
+    <div class="actions">
+      <a class="button" href="{% url 'accounts:signup' %}">Criar minha conta</a>
+      <a class="button secondary" href="{% url 'accounts:login' %}">Já tenho uma conta</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

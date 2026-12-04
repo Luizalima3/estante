@@ -6,7 +6,7 @@
 - Usar Django 5.2, Python 3.12 ou superior, templates Django, SQLite e uv.
 - Não adicionar front-end separado, API ou novas funcionalidades sem necessidade do escopo aprovado.
 - O roteiro técnico inicial está em docs/INICIO_PROJETO.md.
-- O projeto está na etapa de planejamento; comandos previstos no roteiro não são evidência de execução.
+- A base de H1 está em implementação; comandos previstos no roteiro não são evidência de execução. Consultar as pendências no README.
 
 ## Trabalho compartilhado
 

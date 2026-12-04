@@ -1,6 +1,6 @@
 # Estante - roteiro inicial de desenvolvimento
 
-Objetivo: preparar a base Django e iniciar H1, com cadastro e autenticação por e-mail. Este documento é um roteiro; os comandos previstos ainda precisam ser executados e validados.
+Objetivo: instalar e validar a base preparada de H1, com cadastro de leitor, autenticação por e-mail e logout. O código e os testes estão preparados; os comandos previstos ainda precisam ser executados com as dependências disponíveis.
 
 ## 1. Conferir as ferramentas
 
@@ -25,40 +25,45 @@ Partir da base atualizada do repositório e criar uma branch para a primeira ent
 git switch -c feat/base-contas
 ```
 
-## 3. Inicializar dependências e projeto
+## 3. Instalar dependências e executar o projeto
 
 Executar na raiz do repositório, depois de instalar uv:
 
 ```powershell
-uv init --bare --python 3.12
-uv add "django>=5.2,<5.3"
-uv add --dev coverage ruff pre-commit pip-audit conventional-pre-commit
-uv run django-admin startproject config .
-uv run python manage.py startapp accounts
-uv run python manage.py startapp catalog
-uv run python manage.py startapp loans
+uv lock
+uv sync --locked
+uv run --locked python manage.py check
+uv run --locked python manage.py makemigrations --check
+uv run --locked python manage.py migrate
+uv run --locked python manage.py runserver
 ```
 
-Versionar pyproject.toml e uv.lock gerados pelo uv. Não inventar um lockfile nem manter requirements.txt manualmente.
+O pyproject.toml está preparado. Gerar o uv.lock real com o uv, conferir as versões resolvidas e versionar o arquivo. Ele ainda não foi gerado porque a rede do ambiente bloqueou a instalação das ferramentas. Não manter requirements.txt manualmente.
 
-Estrutura inicial proposta: config para configurações e URLs principais; accounts para autenticação; catalog para livros; loans para empréstimos.
+Estrutura implementada: config para configurações e URLs principais e accounts para autenticação. Catálogo e empréstimos ficam para as próximas etapas. A aplicação deve abrir em http://127.0.0.1:8000/; cadastro e login estão em /contas/cadastro/ e /contas/entrar/.
 
-## 4. Definir autenticação antes da primeira migration
+## 4. Conferir a autenticação e a migration inicial
 
-- Criar um modelo User próprio em accounts, com e-mail único para autenticação.
-- Declarar AUTH_USER_MODEL nas configurações e ativar o app.
-- Definir os papéis leitor e bibliotecário sem confundi-los com acesso ao Django Admin.
-- Cadastro público cria somente leitor.
-- Definir telas e URLs de cadastro, login e logout usando a validação e o hash de senhas do Django.
-- Gerar e aplicar migrations somente depois de definir o modelo de usuário.
+- Foi definido User em accounts, usando e-mail como identificador e normalização de maiúsculas e minúsculas.
+- AUTH_USER_MODEL já aponta para accounts.User.
+- Os papéis leitor e bibliotecário são separados das flags de acesso administrativo.
+- O cadastro público aceita nome, e-mail e senha e cria somente leitor.
+- Login e logout usam as views do Django; logout exige POST com CSRF.
+- A migration inicial foi preparada junto do modelo e ainda precisa ser conferida por makemigrations --check e aplicada em banco novo. Não foi declarada como gerada ou validada pelo Django neste ambiente.
 
 ## 5. Validar H1
 
-Separar testes unitários e de integração. Verificar cadastro válido, autenticação por e-mail, armazenamento do hash da senha, rejeição de e-mail duplicado e de senha incorreta. Conferir a resposta e o estado persistido.
+Foram escritos 28 métodos de teste, separados em accounts/tests/unit/ e accounts/tests/integration/. Cobrem contas, senhas, cadastro, duplicidade inclusive concorrente, login, conta inativa, tentativa de promoção de privilégios, redirecionamento externo, logout e CSRF. Ainda não foram executados; não há percentual de cobertura medido.
+
+```powershell
+uv run --locked python manage.py test --shuffle
+uv run --locked coverage run manage.py test
+uv run --locked coverage report
+```
 
 ## 6. Preparar as verificações do projeto
 
-Configurar pre-commit, cobertura e pipeline conforme a especificação. Depois de integrar os arquivos necessários, cada integrante instala os hooks e executa as verificações:
+As opções de cobertura foram preparadas no pyproject.toml. Pre-commit e pipeline ainda estão pendentes. Adicionar as ferramentas correspondentes ao grupo dev com uv e configurar os arquivos conforme a especificação; depois cada integrante instala os hooks e executa as verificações:
 
 ```powershell
 uv run pre-commit install --install-hooks

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Criar conta | Estante{% endblock %}
+{% block content %}
+<section class="card" aria-labelledby="titulo-cadastro">
+  <p class="eyebrow">Seu lugar na biblioteca</p>
+  <h1 id="titulo-cadastro">Crie sua conta de leitor</h1>
+  <p>Use seu e-mail e escolha uma senha para entrar.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="button full-width" type="submit">Criar conta</button>
+  </form>
+  <p class="form-footer">Já tem uma conta? <a href="{% url 'accounts:login' %}">Entrar</a></p>
+</section>
+{% endblock %}
