@@ -1,0 +1,21 @@
+# Python e ambientes locais
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+
+# Banco local e relatórios de execução
+*.sqlite3
+*.sqlite3-journal
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Segredos locais; exemplos continuam versionados
+.env
+.env.*
+!.env.example
+
+# Arquivos de configurações de IA, planos e prompts devem permanecer versionados.

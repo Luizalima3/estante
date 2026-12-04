@@ -14,7 +14,7 @@ Trabalho final da disciplina de Rapid Application Development (RAD), Tecnólogo 
 
 ## Proposta
 
-Documento de proposta aprovado: _(colar aqui o link do Google Docs)_
+Documento de proposta aprovado: [Proposta do Estante](https://docs.google.com/document/d/1znie3VcopI_trMqjv8hiiJ2V90iyBxGLUQKxv4c1AJw/edit).
 
 ## Usuários e o que cada um pode fazer
 
@@ -69,6 +69,12 @@ _Critério:_ a lista mostra leitor, livro e dias de atraso, do maior atraso para
 
 Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, uv para dependências e Docker Compose para subir o sistema.
 
+## Desenvolvimento
+
+- [Roteiro inicial: base Django e cadastro](docs/INICIO_PROJETO.md).
+- [Registro de prompts relevantes](PROMPTS.md).
+- [Orientações de desenvolvimento para assistentes](AGENTS.md).
+
 ## Status
 
-Em desenvolvimento.
+Documentação inicial preparada. A implementação Django ainda não foi iniciada.
