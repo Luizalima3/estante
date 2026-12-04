@@ -25,7 +25,9 @@ class Migration(migrations.Migration):
                 ("password", models.CharField(max_length=128, verbose_name="password")),
                 (
                     "last_login",
-                    models.DateTimeField(blank=True, null=True, verbose_name="last login"),
+                    models.DateTimeField(
+                        blank=True, null=True, verbose_name="last login"
+                    ),
                 ),
                 (
                     "is_superuser",
@@ -38,7 +40,12 @@ class Migration(migrations.Migration):
                         verbose_name="superuser status",
                     ),
                 ),
-                ("email", models.EmailField(max_length=254, unique=True, verbose_name="e-mail")),
+                (
+                    "email",
+                    models.EmailField(
+                        max_length=254, unique=True, verbose_name="e-mail"
+                    ),
+                ),
                 ("name", models.CharField(max_length=150, verbose_name="nome")),
                 (
                     "role",
@@ -52,12 +59,15 @@ class Migration(migrations.Migration):
                 ("is_active", models.BooleanField(default=True, verbose_name="ativo")),
                 (
                     "is_staff",
-                    models.BooleanField(default=False, verbose_name="acesso administrativo"),
+                    models.BooleanField(
+                        default=False, verbose_name="acesso administrativo"
+                    ),
                 ),
                 (
                     "date_joined",
                     models.DateTimeField(
-                        default=django.utils.timezone.now, verbose_name="data de cadastro"
+                        default=django.utils.timezone.now,
+                        verbose_name="data de cadastro",
                     ),
                 ),
                 (

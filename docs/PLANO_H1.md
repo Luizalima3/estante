@@ -21,3 +21,7 @@ Preparar a base Django 5.2 com SQLite e templates e implementar cadastro de leit
 ## Limitação inicial
 
 A rede local não resolve os endereços necessários para instalar Django e uv. Preparar código e testes e verificar a sintaxe é possível; executar Django e gerar uv.lock depende de disponibilizar as dependências. Não declarar a entrega validada antes dessas verificações.
+
+## Resultado após disponibilizar as dependências
+
+O ambiente foi instalado com uv e o lock real foi gerado. A execução confirmou 28 testes passando com --shuffle, 100% de cobertura da base atual, consistência da migration inicial e ausência de migrations pendentes. Ruff check e Ruff format --check passaram após ajuste de formatação em dois arquivos. Detalhes em VALIDACAO_H1.md.

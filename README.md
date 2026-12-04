@@ -72,32 +72,32 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 ## Desenvolvimento
 
 - [Roteiro inicial: base Django e cadastro](docs/INICIO_PROJETO.md).
+- [Resultado da validação local de H1](docs/VALIDACAO_H1.md).
 - [Registro de prompts relevantes](PROMPTS.md).
 - [Orientações de desenvolvimento para assistentes](AGENTS.md).
 
 ## Status
 
-Base Django e implementação inicial de H1 preparadas: cadastro de leitor, login por e-mail e logout por POST, com testes unitários e de integração separados.
+Base Django e H1 validadas localmente: cadastro de leitor, login por e-mail e logout por POST. Os 28 testes passaram com --shuffle, e a cobertura da base atual é de **100%** (114 instruções, 0 não cobertas). A migration inicial está aplicada, sem alterações de modelos pendentes de migration.
 
-**Validação pendente:** Django e uv ainda não estão disponíveis no ambiente usado para esta etapa. A sintaxe dos arquivos Python foi conferida, mas a suíte, a cobertura e as migrations ainda precisam ser executadas. O uv.lock deve ser gerado pelo uv em ambiente com acesso à rede e versionado; ele ainda não está nesta entrega. Docker e pipeline ainda não foram implementados.
+O uv.lock foi gerado pelo uv e conferido contra o pyproject.toml. Ruff check e Ruff format --check também passaram. Esses resultados cobrem a H1 implementada; as demais histórias, Docker, pre-commit e pipeline ainda estão pendentes.
 
 ## Executar e validar a base de H1
 
 Com Python 3.12 ou superior e uv instalados, na raiz do projeto:
 
 ```powershell
-uv lock
 uv sync --locked
+uv lock --check
 uv run --locked python manage.py check
 uv run --locked python manage.py makemigrations --check
 uv run --locked python manage.py migrate
-uv run --locked python manage.py test --shuffle
-uv run --locked coverage run manage.py test
+uv run --locked coverage run manage.py test --shuffle
 uv run --locked coverage report
 uv run --locked python manage.py runserver
 ```
 
-O primeiro comando resolve as dependências e gera o uv.lock real. Depois de validá-lo, versionar o arquivo; nas instalações seguintes, usar uv sync --locked.
+O comando uv sync --locked instala as versões já registradas no uv.lock. Ao alterar dependências com uv, incluir o lock atualizado no mesmo commit.
 
 - Início: http://127.0.0.1:8000/
 - Cadastro: http://127.0.0.1:8000/contas/cadastro/
