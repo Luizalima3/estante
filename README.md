@@ -8,9 +8,9 @@ Trabalho final da disciplina de Rapid Application Development (RAD), Tecnólogo 
 
 | Nome completo | Usuário no GitHub |
 |---|---|
-| Felipe Macedo | [@felipemcd](https://github.com/felipemcd) |
-| José Correia | [@JoseJunior07](https://github.com/JoseJunior07) |
-| Maria Luiza | [@Luizalima3](https://github.com/Luizalima3) |
+| Felipe Antonio Ramalho Macedo | [@felipemcd](https://github.com/felipemcd) |
+| José Correia da Cruz Júnior | [@JoseJunior07](https://github.com/JoseJunior07) |
+| Maria Luiza Silva de Lima | [@Luizalima3](https://github.com/Luizalima3) |
 
 ## Proposta
 
