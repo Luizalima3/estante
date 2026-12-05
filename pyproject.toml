@@ -1,0 +1,33 @@
+[project]
+name = "estante"
+version = "0.1.0"
+description = "Controle de empréstimos de livros de uma pequena biblioteca"
+requires-python = ">=3.12"
+dependencies = ["Django>=5.2,<5.3"]
+
+[dependency-groups]
+dev = ["coverage>=7.6", "ruff>=0.11"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*", "*/tests/*", "manage.py",
+    "*/settings*", "*/wsgi.py", "*/asgi.py", "*/venv/*", "*/.venv/*",
+]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true

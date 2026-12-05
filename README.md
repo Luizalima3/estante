@@ -72,9 +72,38 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 ## Desenvolvimento
 
 - [Roteiro inicial: base Django e cadastro](docs/INICIO_PROJETO.md).
+- [Resultado da validação local de H1](docs/VALIDACAO_H1.md).
 - [Registro de prompts relevantes](PROMPTS.md).
 - [Orientações de desenvolvimento para assistentes](AGENTS.md).
 
 ## Status
 
-Documentação inicial preparada. A implementação Django ainda não foi iniciada.
+Base Django e H1 validadas localmente: cadastro de leitor, login por e-mail e logout por POST. Os 28 testes passaram com --shuffle, e a cobertura da base atual é de **100%** (114 instruções, 0 não cobertas). A migration inicial está aplicada, sem alterações de modelos pendentes de migration.
+
+O uv.lock foi gerado pelo uv e conferido contra o pyproject.toml. Ruff check e Ruff format --check também passaram. Esses resultados cobrem a H1 implementada; as demais histórias, Docker, pre-commit e pipeline ainda estão pendentes.
+
+## Executar e validar a base de H1
+
+Com Python 3.12 ou superior e uv instalados, na raiz do projeto:
+
+```powershell
+uv sync --locked
+uv lock --check
+uv run --locked python manage.py check
+uv run --locked python manage.py makemigrations --check
+uv run --locked python manage.py migrate
+uv run --locked coverage run manage.py test --shuffle
+uv run --locked coverage report
+uv run --locked python manage.py runserver
+```
+
+O comando uv sync --locked instala as versões já registradas no uv.lock. Ao alterar dependências com uv, incluir o lock atualizado no mesmo commit.
+
+- Início: http://127.0.0.1:8000/
+- Cadastro: http://127.0.0.1:8000/contas/cadastro/
+- Login: http://127.0.0.1:8000/contas/entrar/
+- Logout: formulário de saída da navegação, enviado por POST.
+
+O formulário público cria somente leitores. Os campos de papel e privilégios não fazem parte do formulário. As senhas usam o hash e a validação do Django; e-mails são normalizados e não podem se repetir, inclusive variando maiúsculas e minúsculas.
+
+A configuração padrão é apenas para desenvolvimento local. O .env.example lista as variáveis aceitas; o Django não carrega esse arquivo automaticamente. Para usar uma cópia .env pelo uv, executar uv run --env-file .env python manage.py runserver. Não reutilizar a chave de desenvolvimento em uma publicação.

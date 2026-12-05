@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Entrar | Estante{% endblock %}
+{% block content %}
+<section class="card" aria-labelledby="titulo-login">
+  <p class="eyebrow">Bem-vindo à sua biblioteca</p>
+  <h1 id="titulo-login">Entrar no Estante</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button full-width" type="submit">Entrar</button>
+  </form>
+  <p class="form-footer">Ainda não tem conta? <a href="{% url 'accounts:signup' %}">Criar conta</a></p>
+</section>
+{% endblock %}
