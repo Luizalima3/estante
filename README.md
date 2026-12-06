@@ -80,7 +80,34 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 
 Base Django e H1 validadas localmente: cadastro de leitor, login por e-mail e logout por POST. Os 28 testes passaram com --shuffle, e a cobertura da base atual é de **100%** (114 instruções, 0 não cobertas). A migration inicial está aplicada, sem alterações de modelos pendentes de migration.
 
-O uv.lock foi gerado pelo uv e conferido contra o pyproject.toml. Ruff check e Ruff format --check também passaram. Esses resultados cobrem a H1 implementada; as demais histórias, Docker, pre-commit e pipeline ainda estão pendentes.
+O `uv.lock` foi gerado pelo `uv` e conferido contra o `pyproject.toml`. A esteira de qualidade (`.pre-commit-config.yaml`) e o workflow de CI (`.github/workflows/ci.yml`) estão configurados e validados localmente. As demais histórias (H2–H10), Docker Compose e carga de dados iniciais continuam pendentes.
+
+## Esteira de qualidade e pipeline (CI)
+
+O repositório usa `pre-commit` (`.pre-commit-config.yaml`) com `default_install_hook_types: [pre-commit, commit-msg]`, rodando:
+
+- **Formatação e lint:** `ruff-check --fix` e `ruff-format`.
+- **Auditoria de vulnerabilidades:** `pip-audit` com `args: ["."]`. Escolhemos `args: ["."]` para auditar diretamente as dependências declaradas no `pyproject.toml` sem manter um arquivo `requirements-audit.txt` separado no repositório, evitando dessincronização entre entregas paralelas da equipe.
+- **Conventional Commits:** `conventional-pre-commit` no estágio `commit-msg`.
+- **Verificações Django e cobertura:** hooks locais executando `manage.py check`, `manage.py makemigrations --check` e `coverage run manage.py test --shuffle` seguido de `coverage report` (com `fail_under = 95` e exclusões no `pyproject.toml`).
+
+Para instalar os hooks e rodar a esteira localmente:
+
+```powershell
+uv sync --locked
+uv run pre-commit install --install-hooks
+uv run pre-commit run --all-files
+```
+
+### Como o pipeline valida as mensagens de commit
+
+Como `pre-commit run --all-files` executa apenas os hooks de arquivo (e não o estágio `commit-msg`), o workflow `.github/workflows/ci.yml` (acionado em `push` e `pull_request` com `fetch-depth: 0`) adiciona um passo dedicado antes da esteira:
+
+1. Calcula o intervalo de revisões recebidas no evento (`base..head` em `pull_request`; `before..after` em `push`, ou a partir do `merge-base` com `origin/main` quando uma nova branch é publicada).
+2. Lista os commits não-merge do intervalo com `git rev-list --no-merges`.
+3. Extrai a mensagem completa de cada commit com `git log -1 --pretty=%B` para um arquivo temporário e valida com `uv run pre-commit run conventional-pre-commit --hook-stage commit-msg --commit-msg-filename <arquivo>`.
+
+Além disso, o pipeline valida `uv lock --check`, roda `uv run pre-commit run --all-files`, executa a suíte de testes com `--shuffle` e publica o relatório de cobertura no resumo da execução (`GITHUB_STEP_SUMMARY`) e como artefato (`coverage-report`).
 
 ## Executar e validar a base de H1
 
@@ -97,7 +124,7 @@ uv run --locked coverage report
 uv run --locked python manage.py runserver
 ```
 
-O comando uv sync --locked instala as versões já registradas no uv.lock. Ao alterar dependências com uv, incluir o lock atualizado no mesmo commit.
+O comando `uv sync --locked` instala as versões já registradas no `uv.lock`. Ao alterar dependências com `uv`, incluir o lock atualizado no mesmo commit.
 
 - Início: http://127.0.0.1:8000/
 - Cadastro: http://127.0.0.1:8000/contas/cadastro/
