@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Registrar empréstimo | Estante{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Painel do bibliotecário</p>
+    <h1>Registrar empréstimo</h1>
+    <p class="subtitle">
+      Prazo padrão de 14 dias. Limite de 3 livros em aberto por leitor, sem atrasos pendentes.
+    </p>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'loans:staff_list' %}">Voltar para empréstimos</a>
+  </div>
+</section>
+
+<div class="split-grid">
+  <section class="card card-wide">
+    <h2>Novo empréstimo</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="notice error" role="alert">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% for field in form %}
+        <div>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}{{ field.errors }}{% endif %}
+        </div>
+      {% endfor %}
+      <button class="button full-width" type="submit">Confirmar empréstimo</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Situação dos leitores</h2>
+    {% if reader_statuses %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Leitor</th>
+              <th>Em aberto</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in reader_statuses %}
+              <tr{% if not item.can_borrow %} class="row-overdue"{% endif %}>
+                <td>
+                  <strong>{{ item.reader.name }}</strong><br>
+                  <span class="muted">{{ item.reader.email }}</span>
+                </td>
+                <td>{{ item.open_count }}/3</td>
+                <td>
+                  {% if item.has_overdue %}
+                    <span class="badge danger">Com atraso ({{ item.overdue_count }})</span>
+                  {% elif item.reached_limit %}
+                    <span class="badge danger">Limite atingido</span>
+                  {% else %}
+                    <span class="badge ok">Regular</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">Nenhum leitor ativo cadastrado.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

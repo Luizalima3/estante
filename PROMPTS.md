@@ -37,3 +37,11 @@ Prompt:
 
 Resultado: aceito com ajustes — adicionado `pre-commit` ao grupo `dev` no `pyproject.toml` (com `uv.lock` atualizado), criado `.pre-commit-config.yaml` com `ruff-check --fix`, `ruff-format`, `pip-audit` (`args: ["."]`), `conventional-pre-commit` em `commit-msg` e hooks locais do Django e cobertura. O hook de cobertura foi ajustado para usar `uv run python -c` em vez de `bash -c` para funcionar tanto em Windows PowerShell quanto no Linux do CI. Criado `.github/workflows/ci.yml` validando lock, Conventional Commits no intervalo de push/PR, `pre-commit run --all-files` e publicação da cobertura. Todos os 6 hooks passaram em `uv run pre-commit run --all-files`. Detalhes em `docs/ESTEIRA_CI.md`.
 
+## 2026-12-07 - Felipe - empréstimos, devoluções, atrasados (H7–H10) e dados iniciais
+
+Prompt:
+> Implementar a parte do Felipe segundo a divisão da equipe: contratos de Book e Loan, serviços de empréstimo/devolução/atrasados (H7, H8, H9 e H10), telas do bibliotecário, comando de dados iniciais com contas e cenários das três recusas, e testes unitários e de integração.
+
+Resultado: aceito com ajustes — criados os modelos `catalog.Book` (disponibilidade calculada dinamicamente) e `loans.Loan` com migrations iniciais, serviços em `loans/services/lending.py`, views protegidas para bibliotecário em `loans/views/staff.py`, templates em `templates/loans/` e o comando idempotente `seed_estante`. Ajustadas linhas longas apontadas pelo Ruff em arquivos de teste. Suíte validada com 48 testes passando com `--shuffle`, 100% de cobertura (345 instruções, 0 não cobertas) e `pre-commit run --all-files` verde. Plano registrado em `docs/PLANO_LOANS.md`.
+
+
