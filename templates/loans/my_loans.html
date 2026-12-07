@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Meus empréstimos | Estante{% endblock %}
+{% block content %}
+<section aria-labelledby="titulo-emprestimos">
+  <p class="eyebrow">Suas leituras</p>
+  <h1 id="titulo-emprestimos">Meus empréstimos</h1>
+  <p>Acompanhe os prazos. Cada empréstimo pode ser renovado uma vez por mais 7 dias.</p>
+  {% if loans %}
+    <div class="loan-grid">
+      {% for loan in loans %}
+        <article class="loan-card{% if loan.is_overdue %} overdue{% endif %}">
+          <h2>{{ loan.book.title }}</h2>
+          <p class="loan-author">{{ loan.book.author }}</p>
+          <dl>
+            <div><dt>Emprestado em</dt><dd>{{ loan.loaned_at|date:'d/m/Y' }}</dd></div>
+            <div><dt>Prazo de devolução</dt><dd>{{ loan.due_date|date:'d/m/Y' }}</dd></div>
+          </dl>
+          {% if loan.returned_at %}
+            <p class="loan-status">Devolvido em {{ loan.returned_at|date:'d/m/Y' }}</p>
+          {% elif loan.is_overdue %}
+            <p class="loan-status status-overdue">Em atraso</p>
+          {% elif loan.renewed %}
+            <p class="loan-status">Em andamento · Renovação já utilizada</p>
+          {% else %}
+            <p class="loan-status">Em andamento</p>
+          {% endif %}
+          {% if loan.can_renew %}
+            <form method="post" action="{% url 'loans:renew' loan.pk %}">
+              {% csrf_token %}
+              <button class="button" type="submit" aria-label="Renovar {{ loan.book.title }} por mais 7 dias">Renovar por mais 7 dias</button>
+            </form>
+          {% else %}
+            <p class="renewal-reason">{{ loan.renewal_block_reason }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>Você ainda não tem empréstimos.</h2>
+      <p>Quando retirar um livro na biblioteca, os dados aparecerão aqui.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

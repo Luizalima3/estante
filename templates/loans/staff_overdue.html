@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Empréstimos atrasados | Estante{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Painel do bibliotecário</p>
+    <h1>Empréstimos atrasados</h1>
+    <p class="subtitle">Ordenados do maior atraso para o menor.</p>
+  </div>
+  <div class="actions">
+    <a class="button" href="{% url 'loans:staff_create' %}">Registrar empréstimo</a>
+    <a class="button secondary" href="{% url 'loans:staff_list' %}">Todos os empréstimos</a>
+  </div>
+</section>
+
+<section class="panel">
+  {% if overdue_loans %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Leitor</th>
+            <th>Livro</th>
+            <th>Devolução prevista</th>
+            <th>Dias de atraso</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in overdue_loans %}
+            <tr class="row-overdue">
+              <td>
+                <strong>{{ loan.reader.name }}</strong><br>
+                <span class="muted">{{ loan.reader.email }}</span>
+              </td>
+              <td>
+                {{ loan.book.title }}<br>
+                <span class="muted">{{ loan.book.author }}</span>
+              </td>
+              <td>{{ loan.due_date|date:"d/m/Y" }}</td>
+              <td>
+                <span class="badge danger">{{ loan.overdue_days }} dia{{ loan.overdue_days|pluralize }}</span>
+              </td>
+              <td>
+                <form method="post" action="{% url 'loans:staff_return' loan.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="overdue">
+                  <button class="button secondary small" type="submit">Registrar devolução</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Nenhum empréstimo atrasado no momento.</p>
+  {% endif %}
+</section>
+{% endblock %}

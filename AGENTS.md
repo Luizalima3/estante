@@ -6,7 +6,9 @@
 - Usar Django 5.2, Python 3.12 ou superior, templates Django, SQLite e uv.
 - Não adicionar front-end separado, API ou novas funcionalidades sem necessidade do escopo aprovado.
 - O roteiro técnico inicial está em docs/INICIO_PROJETO.md.
-- A H1 foi validada localmente conforme docs/VALIDACAO_H1.md. Comandos previstos para etapas futuras não são evidência de execução. Consultar as pendências no README.
+- H1, H4 e H5 foram validadas localmente; consultar docs/VALIDACAO_H1.md e docs/VALIDACAO_H4_H5.md. Comandos previstos para etapas futuras não são evidência de execução.
+- A integração com H7–H10 e a esteira está registrada em docs/VALIDACAO_INTEGRACAO.md. Esse relatório distingue as verificações locais da execução completa ainda pendente dos hooks nesta revisão.
+- Reutilizar catalog.Book e loans.Loan conforme docs/CONTRATO_MODELOS.md; não criar modelos paralelos para as próximas histórias.
 
 ## Trabalho compartilhado
 

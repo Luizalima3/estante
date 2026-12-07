@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Estante{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/loans.css' %}">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -14,6 +15,13 @@
       <a class="brand" href="{% url 'home' %}">Estante<span>Sua biblioteca por perto</span></a>
       <div class="nav-actions">
         {% if user.is_authenticated %}
+          {% if user.role == 'librarian' %}
+            <a href="{% url 'loans:staff_list' %}">Empréstimos</a>
+            <a href="{% url 'loans:staff_overdue' %}">Atrasados</a>
+          {% endif %}
+          {% if user.role == 'reader' %}
+            <a href="{% url 'loans:my_loans' %}">Meus empréstimos</a>
+          {% endif %}
           <span>{{ user.get_short_name }}</span>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
@@ -29,7 +37,9 @@
   <main id="conteudo" class="container">
     {% if messages %}
       <div aria-live="polite">
-        {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+        {% for message in messages %}
+          <p class="notice{% if 'error' in message.tags %} error{% endif %}">{{ message }}</p>
+        {% endfor %}
       </div>
     {% endif %}
     {% block content %}{% endblock %}
