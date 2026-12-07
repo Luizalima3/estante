@@ -61,9 +61,9 @@ _Critério:_ a lista mostra leitor, livro e dias de atraso, do maior atraso para
 
 | História | O que o sistema não deixa acontecer | Onde está implementada |
 |---|---|---|
-| H5 | Renovar empréstimo atrasado ou já renovado | _(preencher)_ |
-| H7 | Emprestar livro sem exemplar disponível | _(preencher)_ |
-| H8 | Emprestar para leitor com 3 livros em aberto ou com atraso | _(preencher)_ |
+| H5 | Renovar empréstimo atrasado ou já renovado | _(pendente: `loans/services/renewals.py`)_ |
+| H7 | Emprestar livro sem exemplar disponível | `loans/services/lending.py` (`create_loan`) e `loans/views/staff.py` (`StaffLoanCreateView`) |
+| H8 | Emprestar para leitor com 3 livros em aberto ou com atraso | `loans/services/lending.py` (`create_loan`, `get_reader_status`) e `loans/views/staff.py` (`StaffLoanCreateView`) |
 
 ## Tecnologia
 
@@ -73,14 +73,52 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 
 - [Roteiro inicial: base Django e cadastro](docs/INICIO_PROJETO.md).
 - [Resultado da validação local de H1](docs/VALIDACAO_H1.md).
+- [Esteira de qualidade e pipeline CI](docs/ESTEIRA_CI.md).
+- [Plano técnico de empréstimos, devoluções, atrasados e dados iniciais (H7–H10)](docs/PLANO_LOANS.md).
 - [Registro de prompts relevantes](PROMPTS.md).
 - [Orientações de desenvolvimento para assistentes](AGENTS.md).
 
 ## Status
 
-Base Django e H1 validadas localmente: cadastro de leitor, login por e-mail e logout por POST. Os 28 testes passaram com --shuffle, e a cobertura da base atual é de **100%** (114 instruções, 0 não cobertas). A migration inicial está aplicada, sem alterações de modelos pendentes de migration.
+Implementadas e validadas localmente:
 
-O `uv.lock` foi gerado pelo `uv` e conferido contra o `pyproject.toml`. A esteira de qualidade (`.pre-commit-config.yaml`) e o workflow de CI (`.github/workflows/ci.yml`) estão configurados e validados localmente. As demais histórias (H2–H10), Docker Compose e carga de dados iniciais continuam pendentes.
+- **H1** (cadastro de leitor, login por e-mail e logout por POST).
+- **H7, H8, H9 e H10** (registro de empréstimos por 14 dias com bloqueio por indisponibilidade, limite de 3 livros ou atraso; registro de devolução por POST com idempotência; lista de atrasados ordenada do maior atraso para o menor; contrato compartilhado de `catalog.Book` e `loans.Loan`).
+- **Esteira de qualidade e CI** (`.pre-commit-config.yaml` e `.github/workflows/ci.yml`).
+- **Dados iniciais** (`manage.py seed_estante`) com contas por papel e cenários das três recusas.
+
+**Cobertura atual:** **100%** (345 instruções, 0 não cobertas) com **48 testes** (unitários e de integração separados) passando com `--shuffle` e nenhum teste pulado.
+
+**Histórias ainda pendentes (da proposta de 10 histórias):** H2, H3 e H6 (telas/views de catálogo) e H4 e H5 (telas/serviços do leitor), além de `Dockerfile` e `docker-compose.yml`.
+
+## Dados iniciais e contas de demonstração
+
+Para carregar os dados iniciais (comando idempotente; pode ser executado mais de uma vez sem duplicar registros):
+
+```powershell
+uv run --locked python manage.py seed_estante
+```
+
+Todas as contas de demonstração usam a senha `Estante123!`:
+
+| Papel | E-mail | Senha | Cenário pronto nos dados iniciais |
+|---|---|---|---|
+| Bibliotecário | `bibliotecario@estante.local` | `Estante123!` | Acesso a `/emprestimos/`, `/emprestimos/novo/` e `/emprestimos/atrasados/` |
+| Leitor | `ana@estante.local` | `Estante123!` | 1 empréstimo em dia não renovado (H4/H5 permitido) e 1 já renovado (recusa H5) |
+| Leitor | `bruno@estante.local` | `Estante123!` | 1 empréstimo atrasado há 5 dias com o único exemplar de *Vidas Secas* (recusas H5, H7 e H8; lista H10) |
+| Leitor | `carla@estante.local` | `Estante123!` | 3 empréstimos em aberto em dia (recusa H8 por limite de 3 livros) |
+| Leitor | `diego@estante.local` | `Estante123!` | 1 empréstimo atrasado há 12 dias (ordenação H10: 12 dias antes de 5 dias) e 1 devolvido |
+| Leitor | `elena@estante.local` | `Estante123!` | Sem empréstimos em aberto (pronta para demonstrar empréstimo permitido em H7) |
+
+## Cinco histórias da demonstração
+
+Conforme o roteiro de apresentação do grupo:
+
+1. **H2** — Busca de livros por título ou autor.
+2. **H3** — Visualização da quantidade de exemplares disponíveis.
+3. **H7** — Registro de empréstimo (e demonstração ao vivo da recusa sem exemplar disponível, usando *Vidas Secas*).
+4. **H4** — Consulta dos próprios empréstimos pelo leitor com destaque para atrasados.
+5. **H5** — Renovação de empréstimo por mais 7 dias.
 
 ## Esteira de qualidade e pipeline (CI)
 
@@ -109,9 +147,9 @@ Como `pre-commit run --all-files` executa apenas os hooks de arquivo (e não o e
 
 Além disso, o pipeline valida `uv lock --check`, roda `uv run pre-commit run --all-files`, executa a suíte de testes com `--shuffle` e publica o relatório de cobertura no resumo da execução (`GITHUB_STEP_SUMMARY`) e como artefato (`coverage-report`).
 
-## Executar e validar a base de H1
+## Executar, testar e ver cobertura
 
-Com Python 3.12 ou superior e uv instalados, na raiz do projeto:
+Com Python 3.12 ou superior e `uv` instalados, na raiz do projeto:
 
 ```powershell
 uv sync --locked
@@ -119,6 +157,7 @@ uv lock --check
 uv run --locked python manage.py check
 uv run --locked python manage.py makemigrations --check
 uv run --locked python manage.py migrate
+uv run --locked python manage.py seed_estante
 uv run --locked coverage run manage.py test --shuffle
 uv run --locked coverage report
 uv run --locked python manage.py runserver
@@ -129,8 +168,11 @@ O comando `uv sync --locked` instala as versões já registradas no `uv.lock`. A
 - Início: http://127.0.0.1:8000/
 - Cadastro: http://127.0.0.1:8000/contas/cadastro/
 - Login: http://127.0.0.1:8000/contas/entrar/
+- Empréstimos (bibliotecário): http://127.0.0.1:8000/emprestimos/
+- Novo empréstimo (bibliotecário): http://127.0.0.1:8000/emprestimos/novo/
+- Atrasados (bibliotecário): http://127.0.0.1:8000/emprestimos/atrasados/
 - Logout: formulário de saída da navegação, enviado por POST.
 
 O formulário público cria somente leitores. Os campos de papel e privilégios não fazem parte do formulário. As senhas usam o hash e a validação do Django; e-mails são normalizados e não podem se repetir, inclusive variando maiúsculas e minúsculas.
 
-A configuração padrão é apenas para desenvolvimento local. O .env.example lista as variáveis aceitas; o Django não carrega esse arquivo automaticamente. Para usar uma cópia .env pelo uv, executar uv run --env-file .env python manage.py runserver. Não reutilizar a chave de desenvolvimento em uma publicação.
+A configuração padrão é apenas para desenvolvimento local. O `.env.example` lista as variáveis aceitas; o Django não carrega esse arquivo automaticamente. Para usar uma cópia `.env` pelo `uv`, executar `uv run --env-file .env python manage.py runserver`. Não reutilizar a chave de desenvolvimento em uma publicação.
