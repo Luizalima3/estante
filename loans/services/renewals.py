@@ -29,7 +29,7 @@ def renew_loan(*, loan_id, reader):
     updated = Loan.objects.filter(
         pk=loan.pk,
         reader=reader,
-        returned_on__isnull=True,
+        returned_at__isnull=True,
         renewed=False,
         due_date=loan.due_date,
         due_date__gte=today,

@@ -11,7 +11,11 @@ from loans.services.renewals import renew_loan
 
 @reader_required
 def my_loans(request):
-    loans = Loan.objects.filter(reader=request.user).select_related("book")
+    loans = (
+        Loan.objects.filter(reader=request.user)
+        .select_related("book")
+        .order_by("-loaned_at", "-pk")
+    )
     return render(request, "loans/my_loans.html", {"loans": loans})
 
 

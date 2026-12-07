@@ -12,11 +12,11 @@
           <h2>{{ loan.book.title }}</h2>
           <p class="loan-author">{{ loan.book.author }}</p>
           <dl>
-            <div><dt>Emprestado em</dt><dd>{{ loan.borrowed_on|date:'d/m/Y' }}</dd></div>
+            <div><dt>Emprestado em</dt><dd>{{ loan.loaned_at|date:'d/m/Y' }}</dd></div>
             <div><dt>Prazo de devolução</dt><dd>{{ loan.due_date|date:'d/m/Y' }}</dd></div>
           </dl>
-          {% if loan.returned_on %}
-            <p class="loan-status">Devolvido em {{ loan.returned_on|date:'d/m/Y' }}</p>
+          {% if loan.returned_at %}
+            <p class="loan-status">Devolvido em {{ loan.returned_at|date:'d/m/Y' }}</p>
           {% elif loan.is_overdue %}
             <p class="loan-status status-overdue">Em atraso</p>
           {% elif loan.renewed %}

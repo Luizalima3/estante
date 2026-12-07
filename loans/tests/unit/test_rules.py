@@ -16,7 +16,7 @@ class LoanRuleTests(SimpleTestCase):
 
     def make_loan(self, **changes):
         values = {
-            "borrowed_on": self.today - timedelta(days=5),
+            "loaned_at": self.today - timedelta(days=5),
             "due_date": self.today + timedelta(days=9),
         }
         return Loan(**(values | changes))
@@ -31,18 +31,18 @@ class LoanRuleTests(SimpleTestCase):
         self.assertEqual(loan.renewal_block_reason(today=self.today), "")
         with patch("loans.models.timezone.localdate", return_value=self.today):
             self.assertTrue(loan.can_renew)
-            self.assertFalse(loan.is_overdue)
+            self.assertFalse(loan.is_overdue())
 
     def test_due_today_is_not_overdue_and_can_be_renewed(self):
         loan = self.make_loan(due_date=self.today)
         with patch("loans.models.timezone.localdate", return_value=self.today):
-            self.assertFalse(loan.is_overdue)
+            self.assertFalse(loan.is_overdue())
             self.assertTrue(loan.can_renew)
 
     def test_open_loan_due_yesterday_is_overdue_and_cannot_be_renewed(self):
         loan = self.make_loan(due_date=self.today - timedelta(days=1))
         with patch("loans.models.timezone.localdate", return_value=self.today):
-            self.assertTrue(loan.is_overdue)
+            self.assertTrue(loan.is_overdue())
             self.assertFalse(loan.can_renew)
         self.assertEqual(
             loan.renewal_block_reason(today=self.today),
@@ -58,10 +58,10 @@ class LoanRuleTests(SimpleTestCase):
 
     def test_returned_loan_is_not_overdue_and_cannot_be_renewed(self):
         loan = self.make_loan(
-            due_date=self.today - timedelta(days=1), returned_on=self.today
+            due_date=self.today - timedelta(days=1), returned_at=self.today
         )
         with patch("loans.models.timezone.localdate", return_value=self.today):
-            self.assertFalse(loan.is_overdue)
+            self.assertFalse(loan.is_overdue())
             self.assertFalse(loan.can_renew)
         self.assertEqual(
             loan.renewal_block_reason(today=self.today),
@@ -71,9 +71,9 @@ class LoanRuleTests(SimpleTestCase):
     def test_loan_string_identifies_book_and_reader(self):
         loan = self.make_loan(
             book=Book(title="Livro de teste", author="Autor"),
-            reader=User(email="leitor@example.com"),
+            reader=User(email="leitor@example.com", name="Leitor"),
         )
-        self.assertEqual(str(loan), "Livro de teste - leitor@example.com")
+        self.assertEqual(str(loan), "Livro de teste -> Leitor")
 
 
 class RenewalAuthorizationTests(SimpleTestCase):
@@ -101,4 +101,4 @@ class BookRuleTests(SimpleTestCase):
         book = Book(title="Livro", author="Autor")
         book.clean_fields()
         self.assertEqual(book.total_copies, 1)
-        self.assertEqual(str(book), "Livro")
+        self.assertEqual(str(book), "Livro — Autor")

@@ -2,6 +2,15 @@
 
 Registrar a data, o integrante, o prompt que gerou conteúdo aproveitado e o resultado efetivo da revisão. Não transcrever conversas inteiras nem incluir credenciais.
 
+## 2026-12-07 - José - integração das entregas
+
+Prompts:
+> Aceitei o PR de Felipe
+> Vamos lá
+> Aprovei mais um PR dele
+
+Resultado: integradas a esteira e H7–H10 na branch de H4/H5, mantendo os commits originais. Adotados loaned_at/returned_at, migrados os dados locais sem perda e unificadas as rotas e a navegação por papel. Um teste reproduziu duplicação dos dados de demonstração depois de renovar; corrigida a recarga para preservar o histórico. A suíte integrada passou com 93 testes e 100% de cobertura (447 instruções). Ruff, check, migrations e lock foram conferidos. A execução completa de pre-commit/pip-audit nesta revisão permanece pendente da instalação das novas dependências. Plano e evidências em docs/PLANO_INTEGRACAO.md e docs/VALIDACAO_INTEGRACAO.md.
+
 ## 2026-12-03 - José - preparação do primeiro commit
 
 Prompt:
@@ -39,3 +48,17 @@ Complemento, ao confirmar se os modelos já haviam sido iniciados fora do GitHub
 > Ainda não; pode preparar a base mínima.
 
 Resultado: aceito com a base mínima Book/Loan para implementar H4 e H5. A consulta é restrita ao leitor; a renovação acrescenta sete dias ao vencimento existente, apenas uma vez, e confere autorização, atraso, devolução e alteração concorrente. Foram incluídos migrations geradas pelo Django, testes e um comando de dados de demonstração que preserva registros existentes. O plano usado está em docs/PLANO_H4_H5.md; o contrato de integração está em docs/CONTRATO_MODELOS.md. A suíte completa passou com 68 testes e 100% de cobertura da base atual. Não foi incluída distribuição de tarefas por integrante.
+
+## 2026-12-06 - Felipe - configuração da esteira de qualidade e pipeline CI
+
+Prompt:
+> Configurar a esteira de qualidade (pre-commit) e o pipeline no GitHub Actions sobre a base atual do repositório, sem conflitar com o código de H1 já entregue.
+
+Resultado: aceito com ajustes — adicionado `pre-commit` ao grupo `dev` no `pyproject.toml` (com `uv.lock` atualizado), criado `.pre-commit-config.yaml` com `ruff-check --fix`, `ruff-format`, `pip-audit` (`args: ["."]`), `conventional-pre-commit` em `commit-msg` e hooks locais do Django e cobertura. O hook de cobertura foi ajustado para usar `uv run python -c` em vez de `bash -c` para funcionar tanto em Windows PowerShell quanto no Linux do CI. Criado `.github/workflows/ci.yml` validando lock, Conventional Commits no intervalo de push/PR, `pre-commit run --all-files` e publicação da cobertura. Todos os 6 hooks passaram em `uv run pre-commit run --all-files`. Detalhes em `docs/ESTEIRA_CI.md`.
+
+## 2026-12-07 - Felipe - empréstimos, devoluções, atrasados (H7–H10) e dados iniciais
+
+Prompt:
+> Implementar a parte do Felipe segundo a divisão da equipe: contratos de Book e Loan, serviços de empréstimo/devolução/atrasados (H7, H8, H9 e H10), telas do bibliotecário, comando de dados iniciais com contas e cenários das três recusas, e testes unitários e de integração.
+
+Resultado: aceito com ajustes — criados os modelos `catalog.Book` (disponibilidade calculada dinamicamente) e `loans.Loan` com migrations iniciais, serviços em `loans/services/lending.py`, views protegidas para bibliotecário em `loans/views/staff.py`, templates em `templates/loans/` e o comando idempotente `seed_estante`. Ajustadas linhas longas apontadas pelo Ruff em arquivos de teste. Suíte validada com 48 testes passando com `--shuffle`, 100% de cobertura (345 instruções, 0 não cobertas) e `pre-commit run --all-files` verde. Plano registrado em `docs/PLANO_LOANS.md`.

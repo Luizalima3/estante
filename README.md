@@ -62,8 +62,8 @@ _Critério:_ a lista mostra leitor, livro e dias de atraso, do maior atraso para
 | História | O que o sistema não deixa acontecer | Onde está implementada |
 |---|---|---|
 | H5 | Renovar empréstimo atrasado ou já renovado | loans/models.py (renewal_block_reason) e loans/services/renewals.py (renew_loan) |
-| H7 | Emprestar livro sem exemplar disponível | Pendente |
-| H8 | Emprestar para leitor com 3 livros em aberto ou com atraso | Pendente |
+| H7 | Emprestar livro sem exemplar disponível | loans/services/lending.py (create_loan) |
+| H8 | Emprestar para leitor com 3 livros em aberto ou com atraso | loans/services/lending.py (get_reader_status e create_loan) |
 
 ## Tecnologia
 
@@ -75,16 +75,19 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 - [Resultado da validação local de H1](docs/VALIDACAO_H1.md).
 - [Validação de H4 e H5](docs/VALIDACAO_H4_H5.md).
 - [Campos e regras dos modelos compartilhados](docs/CONTRATO_MODELOS.md).
+- [Plano de integração das entregas](docs/PLANO_INTEGRACAO.md).
+- [Validação da integração e compatibilidade do banco](docs/VALIDACAO_INTEGRACAO.md).
+- [Esteira de qualidade e CI](docs/ESTEIRA_CI.md).
 - [Registro de prompts relevantes](PROMPTS.md).
 - [Orientações de desenvolvimento para assistentes](AGENTS.md).
 
 ## Status
 
-H1, H4 e H5 implementadas e validadas localmente: cadastro e login, consulta dos próprios empréstimos e renovação. A suíte possui **68 testes** (17 unitários e 51 de integração), passando com --shuffle, e a cobertura da base atual é de **100%** (261 instruções, 0 não cobertas).
+H1, H4, H5 e H7–H10 implementadas e integradas: cadastro e login, consulta dos próprios empréstimos, renovação, registro e devolução pelo bibliotecário, consulta da situação do leitor e listagem de atrasados. A suíte integrada possui **93 testes** (27 unitários e 66 de integração), passando com --shuffle, e cobertura de **100%** (447 instruções, 0 não cobertas).
 
 As migrations de contas, livros e empréstimos estão aplicadas, sem alterações de modelos sem migration. O uv.lock corresponde ao pyproject.toml, e Ruff check e Ruff format --check passaram.
 
-H2, H3, H6, H7, H8, H9 e H10 ainda não estão completas. Os modelos Book e Loan são a base para as próximas entregas; as telas de cadastro e busca no acervo, registro e devolução de empréstimos e listagem geral de atrasados ainda estão pendentes. Docker, pre-commit e pipeline também continuam pendentes.
+H2, H3 e H6 ainda dependem das telas de busca, disponibilidade no acervo e cadastro de livros. O cálculo de disponibilidade já existe no modelo Book. Docker permanece pendente. As configurações de pre-commit e GitHub Actions foram integradas; a execução completa da esteira nesta versão ainda precisa ser confirmada após instalar as novas dependências e publicar a branch. Os resultados anteriores de cada entrega estão nos respectivos relatórios.
 
 ## Executar e validar a aplicação
 
@@ -106,10 +109,15 @@ O comando uv sync --locked instala as versões já registradas no uv.lock. Ao al
 - Início: http://127.0.0.1:8000/
 - Cadastro: http://127.0.0.1:8000/contas/cadastro/
 - Login: http://127.0.0.1:8000/contas/entrar/
-- Meus empréstimos: http://127.0.0.1:8000/meus-emprestimos/
+- Meus empréstimos: http://127.0.0.1:8000/emprestimos/meus/
+- Empréstimos do bibliotecário: http://127.0.0.1:8000/emprestimos/
+- Registrar empréstimo: http://127.0.0.1:8000/emprestimos/novo/
+- Atrasados: http://127.0.0.1:8000/emprestimos/atrasados/
 - Logout: formulário de saída da navegação, enviado por POST.
 
 O formulário público cria somente leitores. Os campos de papel e privilégios não fazem parte do formulário. As senhas usam o hash e a validação do Django; e-mails são normalizados e não podem se repetir, inclusive variando maiúsculas e minúsculas.
+
+O endereço anterior /meus-emprestimos/ continua funcionando. Quem já executava H4/H5 deve atualizar a branch e executar migrate normalmente: a migration de compatibilidade converte borrowed_on/returned_on para loaned_at/returned_at, preservando os registros. Não é necessário apagar o banco ou as migrations.
 
 ## Dados e contas de demonstração
 
@@ -127,7 +135,24 @@ uv run --locked python manage.py seed_reader_demo
 
 O comando cria cinco livros e cinco empréstimos: aberto, atrasado, já renovado, devolvido e um empréstimo do outro leitor. Ele não redefine as senhas, os papéis ou o estado dos empréstimos já existentes. Se uma conta de demonstração existir com papel incompatível, o comando interrompe e reverte as criações feitas nessa execução.
 
-Entrar como leitor e abrir Meus empréstimos mostra somente os quatro registros desse leitor. A renovação acrescenta sete dias ao vencimento existente e é permitida uma única vez, inclusive no dia do vencimento. Repetir a solicitação, tentar renovar empréstimo atrasado ou devolvido e enviar pedido sem permissão não modifica o empréstimo. Não há acesso à área de leitor pelo perfil bibliotecário; as operações próprias desse perfil serão integradas nas próximas etapas.
+Entrar como leitor e abrir Meus empréstimos mostra somente os quatro registros desse leitor. A renovação acrescenta sete dias ao vencimento existente e é permitida uma única vez, inclusive no dia do vencimento. Repetir a solicitação, tentar renovar empréstimo atrasado ou devolvido e enviar pedido sem permissão não modifica o empréstimo. A navegação separa as operações de leitor e bibliotecário, com autorização no servidor.
+
+Para demonstrar também registro, devolução, disponibilidade e as três recusas, usar:
+
+```powershell
+uv run --locked python manage.py seed_estante
+```
+
+| Papel/cenário | E-mail | Senha inicial |
+| --- | --- | --- |
+| Bibliotecário | bibliotecario@estante.local | Estante123! |
+| Renovação permitida e já utilizada | ana@estante.local | Estante123! |
+| Leitor em atraso | bruno@estante.local | Estante123! |
+| Limite de três empréstimos | carla@estante.local | Estante123! |
+| Histórico e maior atraso | diego@estante.local | Estante123! |
+| Leitor disponível para novo empréstimo | elena@estante.local | Estante123! |
+
+Em banco vazio, seed_estante cria seis contas, sete livros e oito empréstimos. Reexecutá-lo preserva senhas e empréstimos existentes, inclusive os que foram renovados ou devolvidos. Os dois comandos de demonstração usam contas diferentes e podem coexistir; não é preciso executá-los para usar contas reais.
 
 As contas de demonstração devem ser usadas em ambiente local de avaliação.
 

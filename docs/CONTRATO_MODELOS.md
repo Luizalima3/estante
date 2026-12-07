@@ -1,6 +1,6 @@
 # Base compartilhada de livros e empréstimos
 
-Esta base foi criada para viabilizar H4 e H5 enquanto os modelos ainda não existiam no repositório. Reutilizar os mesmos modelos nas próximas funcionalidades, preservando os dados e gerando migrations quando houver alterações.
+H4/H5 e H7–H10 usam os mesmos modelos. A integração adota os nomes de campos da entrega de bibliotecário; não criar modelos paralelos.
 
 ## catalog.Book
 
@@ -10,7 +10,7 @@ Esta base foi criada para viabilizar H4 e H5 enquanto os modelos ainda não exis
 | author | Texto até 150 caracteres | Obrigatório |
 | total_copies | Inteiro positivo | Padrão 1; mínimo 1, inclusive no banco |
 
-O relacionamento book.loans acessa o histórico de empréstimos do livro. A disponibilidade será calculada como total_copies menos os empréstimos cujo returned_on é nulo; não criar um contador separado.
+O relacionamento book.loans acessa o histórico. open_loans_count conta empréstimos com returned_at nulo; available_copies calcula total menos abertos, limitado a zero. Não há contador persistido de disponibilidade.
 
 ## loans.Loan
 
@@ -18,21 +18,25 @@ O relacionamento book.loans acessa o histórico de empréstimos do livro. A disp
 | --- | --- | --- |
 | book | FK para Book | PROTECT; related_name=loans |
 | reader | FK para AUTH_USER_MODEL | PROTECT; related_name=loans |
-| borrowed_on | Data | Padrão: data local atual |
+| loaned_at | Data | Padrão: data local atual |
 | due_date | Data | Padrão: data local atual + 14 dias |
-| returned_on | Data opcional | Nulo enquanto o empréstimo estiver aberto |
+| returned_at | Data opcional | Nulo enquanto o empréstimo estiver aberto |
 | renewed | Booleano | Padrão falso; verdadeiro depois da única renovação |
 
-Ao cadastrar um empréstimo retroativo, informar borrowed_on e due_date de acordo com as datas reais. O banco impede vencimento ou devolução anterior à data do empréstimo. O filtro limit_choices_to do leitor auxilia os formulários; a operação de cadastro futura também deve validar o papel no servidor.
+Ao cadastrar um empréstimo retroativo, informar loaned_at e due_date conforme as datas reais. O banco impede vencimento ou devolução anterior ao empréstimo. O serviço de cadastro valida o papel de leitor.
 
 ## Estados e renovação
 
-- Loan.is_overdue só é verdadeiro para empréstimo aberto cujo prazo já passou.
+- Loan.is_returned é uma propriedade. Loan.is_overdue(reference_date=None) e Loan.days_overdue(reference_date=None) são métodos; templates Django podem acessá-los sem argumentos.
 - Loan.renewal_block_reason(today=None) informa a recusa de renovação por devolução, atraso ou renovação já utilizada.
 - Loan.can_renew permite apresentar a ação na tela. O servidor confere novamente as regras.
 - renew_loan(loan_id=..., reader=...) exige leitor ativo e dono do empréstimo. Usa atualização condicional dos campos para impedir que pedidos repetidos ou alterações concorrentes estendam novamente o prazo.
 - Renovar no dia do vencimento é permitido; acrescentar sete dias ao vencimento existente.
 
-## Próximas operações
+## Registro, devolução e atrasados
 
-O registro de empréstimo deverá conferir disponibilidade, limite de três livros e atrasos antes de criar Loan. A devolução deverá preencher returned_on. As telas dessas operações, a busca no acervo e a lista geral de atrasados ainda não estão implementadas nesta base.
+create_loan confere disponibilidade, limite de três livros e atrasos antes de criar Loan por 14 dias. return_loan preenche returned_at e recusa devolução repetida. list_overdue_loans ordena do maior atraso para o menor. As views conferem o papel de bibliotecário; as telas de leitor continuam restritas ao dono dos empréstimos.
+
+## Bancos da versão anterior de H4/H5
+
+A migration loans.0002_legacy_reader_columns renomeia borrowed_on para loaned_at e returned_on para returned_at quando necessário. Em banco novo, os campos já existem com o nome final e a conversão não altera nada. A migration seguinte ajusta os campos e constraints. Executar migrate; não apagar o banco. O histórico inicial canônico segue a entrega de bibliotecário, e os commits originais de ambas as implementações permanecem no Git.

@@ -7,6 +7,7 @@
 - Não adicionar front-end separado, API ou novas funcionalidades sem necessidade do escopo aprovado.
 - O roteiro técnico inicial está em docs/INICIO_PROJETO.md.
 - H1, H4 e H5 foram validadas localmente; consultar docs/VALIDACAO_H1.md e docs/VALIDACAO_H4_H5.md. Comandos previstos para etapas futuras não são evidência de execução.
+- A integração com H7–H10 e a esteira está registrada em docs/VALIDACAO_INTEGRACAO.md. Esse relatório distingue as verificações locais da execução completa ainda pendente dos hooks nesta revisão.
 - Reutilizar catalog.Book e loans.Loan conforme docs/CONTRATO_MODELOS.md; não criar modelos paralelos para as próximas histórias.
 
 ## Trabalho compartilhado

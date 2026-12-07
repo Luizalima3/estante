@@ -40,7 +40,7 @@ class ReaderLoanCase(TestCase):
         values = {
             "book": self.book,
             "reader": self.reader,
-            "borrowed_on": self.today - timedelta(days=5),
+            "loaned_at": self.today - timedelta(days=5),
             "due_date": self.today + timedelta(days=9),
         }
         return Loan.objects.create(**(values | changes))
@@ -89,7 +89,7 @@ class MyLoanListTests(ReaderLoanCase):
     def test_only_open_overdue_loans_are_highlighted(self):
         self.make_loan(due_date=self.today - timedelta(days=1))
         self.make_loan(due_date=self.today)
-        self.make_loan(due_date=self.today - timedelta(days=2), returned_on=self.today)
+        self.make_loan(due_date=self.today - timedelta(days=2), returned_at=self.today)
         self.client.force_login(self.reader)
         response = self.client.get(self.list_url)
         self.assertContains(response, 'class="loan-card overdue"', count=1)
@@ -122,14 +122,14 @@ class RenewalFlowTests(ReaderLoanCase):
 
     def test_renewal_adds_seven_days_to_existing_deadline(self):
         original_due = self.loan.due_date
-        borrowed_on = self.loan.borrowed_on
+        loaned_at = self.loan.loaned_at
         other = self.make_loan(reader=self.other, book=self.other_book)
         other_before = Loan.objects.values().get(pk=other.pk)
         response = self.client.post(self.url, follow=True)
         self.assertContains(response, "Empréstimo renovado.")
         self.loan.refresh_from_db()
         self.assertEqual(self.loan.due_date, original_due + timedelta(days=7))
-        self.assertEqual(self.loan.borrowed_on, borrowed_on)
+        self.assertEqual(self.loan.loaned_at, loaned_at)
         self.assertTrue(self.loan.renewed)
         self.assertEqual(Loan.objects.values().get(pk=other.pk), other_before)
         self.assertContains(response, self.loan.due_date.strftime("%d/%m/%Y"))
@@ -152,7 +152,7 @@ class RenewalFlowTests(ReaderLoanCase):
         cases = [
             ({"due_date": self.today - timedelta(days=1)}, "em atraso"),
             ({"renewed": True}, "já foi renovado"),
-            ({"returned_on": self.today}, "já foi devolvido"),
+            ({"returned_at": self.today}, "já foi devolvido"),
         ]
         for changes, message in cases:
             with self.subTest(changes=changes):
@@ -240,11 +240,11 @@ class RenewalFlowTests(ReaderLoanCase):
         original_due = self.loan.due_date
         for changes in (
             {"renewed": True, "due_date": original_due + timedelta(days=7)},
-            {"returned_on": self.today},
+            {"returned_at": self.today},
         ):
             with self.subTest(changes=changes):
                 Loan.objects.filter(pk=self.loan.pk).update(
-                    renewed=False, returned_on=None, due_date=original_due
+                    renewed=False, returned_at=None, due_date=original_due
                 )
 
                 def change_after_read(*args, **kwargs):
@@ -263,7 +263,7 @@ class RenewalFlowTests(ReaderLoanCase):
                     self.loan.due_date, changes.get("due_date", original_due)
                 )
                 self.assertEqual(self.loan.renewed, changes.get("renewed", False))
-                self.assertEqual(self.loan.returned_on, changes.get("returned_on"))
+                self.assertEqual(self.loan.returned_at, changes.get("returned_at"))
 
 
 class SharedModelIntegrityTests(ReaderLoanCase):
@@ -284,7 +284,7 @@ class SharedModelIntegrityTests(ReaderLoanCase):
 
     def test_database_rejects_return_before_borrowing(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
-            self.make_loan(returned_on=self.today - timedelta(days=6))
+            self.make_loan(returned_at=self.today - timedelta(days=6))
         self.assertEqual(Loan.objects.count(), 0)
 
     def test_book_and_reader_with_history_are_protected_from_deletion(self):

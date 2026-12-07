@@ -6,7 +6,11 @@ requires-python = ">=3.12"
 dependencies = ["Django>=5.2,<5.3"]
 
 [dependency-groups]
-dev = ["coverage>=7.6", "ruff>=0.11"]
+dev = [
+    "coverage>=7.6",
+    "pre-commit>=4.7.0",
+    "ruff>=0.11",
+]
 
 [tool.uv]
 package = false

@@ -56,9 +56,9 @@ class Command(BaseCommand):
                 reader=owner,
                 book=book,
                 defaults={
-                    "borrowed_on": today + timedelta(days=borrowed),
+                    "loaned_at": today + timedelta(days=borrowed),
                     "due_date": today + timedelta(days=due),
-                    "returned_on": (
+                    "returned_at": (
                         today + timedelta(days=returned)
                         if returned is not None
                         else None

@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade-e-testes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Instalar Python do projeto
+        run: uv python install
+
+      - name: Conferir lockfile e sincronizar dependências
+        run: |
+          uv lock --check
+          uv sync --locked
+
+      - name: Validar mensagens de commit (Conventional Commits)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZERO_SHA="0000000000000000000000000000000000000000"
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            BEFORE="${{ github.event.before }}"
+            AFTER="${{ github.event.after }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "$ZERO_SHA" ]; then
+              if git rev-parse --verify origin/main >/dev/null 2>&1; then
+                BASE="$(git merge-base origin/main "$AFTER" || true)"
+              else
+                BASE=""
+              fi
+              if [ -n "$BASE" ] && [ "$BASE" != "$AFTER" ]; then
+                RANGE="${BASE}..${AFTER}"
+              else
+                RANGE="${AFTER}~1..${AFTER}"
+              fi
+            else
+              RANGE="${BEFORE}..${AFTER}"
+            fi
+          fi
+
+          echo "Validando intervalo de commits: $RANGE"
+          COMMITS="$(git rev-list --no-merges "$RANGE" || true)"
+          if [ -z "$COMMITS" ]; then
+            echo "Nenhum commit não-merge encontrado no intervalo."
+            exit 0
+          fi
+
+          TMP_MSG="$(mktemp)"
+          trap 'rm -f "$TMP_MSG"' EXIT
+
+          for sha in $COMMITS; do
+            echo "Verificando commit $sha:"
+            git log -1 --pretty=%B "$sha" > "$TMP_MSG"
+            head -n 1 "$TMP_MSG"
+            uv run pre-commit run conventional-pre-commit --hook-stage commit-msg --commit-msg-filename "$TMP_MSG"
+          done
+
+      - name: Rodar esteira de qualidade (pre-commit)
+        run: uv run pre-commit run --all-files
+
+      - name: Rodar suíte de testes e publicar cobertura
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --locked coverage run manage.py test --shuffle
+          uv run --locked coverage report | tee coverage-report.txt
+          uv run --locked coverage xml -o coverage.xml
+
+          {
+            echo "## Relatório de Cobertura"
+            echo ""
+            echo '```text'
+            cat coverage-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar artefatos de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage-report.txt
+            coverage.xml
