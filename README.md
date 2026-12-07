@@ -61,9 +61,9 @@ _Critério:_ a lista mostra leitor, livro e dias de atraso, do maior atraso para
 
 | História | O que o sistema não deixa acontecer | Onde está implementada |
 |---|---|---|
-| H5 | Renovar empréstimo atrasado ou já renovado | _(preencher)_ |
-| H7 | Emprestar livro sem exemplar disponível | _(preencher)_ |
-| H8 | Emprestar para leitor com 3 livros em aberto ou com atraso | _(preencher)_ |
+| H5 | Renovar empréstimo atrasado ou já renovado | loans/models.py (renewal_block_reason) e loans/services/renewals.py (renew_loan) |
+| H7 | Emprestar livro sem exemplar disponível | Pendente |
+| H8 | Emprestar para leitor com 3 livros em aberto ou com atraso | Pendente |
 
 ## Tecnologia
 
@@ -73,16 +73,20 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 
 - [Roteiro inicial: base Django e cadastro](docs/INICIO_PROJETO.md).
 - [Resultado da validação local de H1](docs/VALIDACAO_H1.md).
+- [Validação de H4 e H5](docs/VALIDACAO_H4_H5.md).
+- [Campos e regras dos modelos compartilhados](docs/CONTRATO_MODELOS.md).
 - [Registro de prompts relevantes](PROMPTS.md).
 - [Orientações de desenvolvimento para assistentes](AGENTS.md).
 
 ## Status
 
-Base Django e H1 validadas localmente: cadastro de leitor, login por e-mail e logout por POST. Os 28 testes passaram com --shuffle, e a cobertura da base atual é de **100%** (114 instruções, 0 não cobertas). A migration inicial está aplicada, sem alterações de modelos pendentes de migration.
+H1, H4 e H5 implementadas e validadas localmente: cadastro e login, consulta dos próprios empréstimos e renovação. A suíte possui **68 testes** (17 unitários e 51 de integração), passando com --shuffle, e a cobertura da base atual é de **100%** (261 instruções, 0 não cobertas).
 
-O uv.lock foi gerado pelo uv e conferido contra o pyproject.toml. Ruff check e Ruff format --check também passaram. Esses resultados cobrem a H1 implementada; as demais histórias, Docker, pre-commit e pipeline ainda estão pendentes.
+As migrations de contas, livros e empréstimos estão aplicadas, sem alterações de modelos sem migration. O uv.lock corresponde ao pyproject.toml, e Ruff check e Ruff format --check passaram.
 
-## Executar e validar a base de H1
+H2, H3, H6, H7, H8, H9 e H10 ainda não estão completas. Os modelos Book e Loan são a base para as próximas entregas; as telas de cadastro e busca no acervo, registro e devolução de empréstimos e listagem geral de atrasados ainda estão pendentes. Docker, pre-commit e pipeline também continuam pendentes.
+
+## Executar e validar a aplicação
 
 Com Python 3.12 ou superior e uv instalados, na raiz do projeto:
 
@@ -102,8 +106,29 @@ O comando uv sync --locked instala as versões já registradas no uv.lock. Ao al
 - Início: http://127.0.0.1:8000/
 - Cadastro: http://127.0.0.1:8000/contas/cadastro/
 - Login: http://127.0.0.1:8000/contas/entrar/
+- Meus empréstimos: http://127.0.0.1:8000/meus-emprestimos/
 - Logout: formulário de saída da navegação, enviado por POST.
 
 O formulário público cria somente leitores. Os campos de papel e privilégios não fazem parte do formulário. As senhas usam o hash e a validação do Django; e-mails são normalizados e não podem se repetir, inclusive variando maiúsculas e minúsculas.
+
+## Dados e contas de demonstração
+
+Depois de aplicar as migrations, carregar os dados com:
+
+```powershell
+uv run --locked python manage.py seed_reader_demo
+```
+
+| Papel | E-mail | Senha das contas criadas pelo comando |
+| --- | --- | --- |
+| Leitor | leitor@estante.test | EstanteDemo!2026 |
+| Outro leitor | outroleitor@estante.test | EstanteDemo!2026 |
+| Bibliotecário | bibliotecario@estante.test | EstanteDemo!2026 |
+
+O comando cria cinco livros e cinco empréstimos: aberto, atrasado, já renovado, devolvido e um empréstimo do outro leitor. Ele não redefine as senhas, os papéis ou o estado dos empréstimos já existentes. Se uma conta de demonstração existir com papel incompatível, o comando interrompe e reverte as criações feitas nessa execução.
+
+Entrar como leitor e abrir Meus empréstimos mostra somente os quatro registros desse leitor. A renovação acrescenta sete dias ao vencimento existente e é permitida uma única vez, inclusive no dia do vencimento. Repetir a solicitação, tentar renovar empréstimo atrasado ou devolvido e enviar pedido sem permissão não modifica o empréstimo. Não há acesso à área de leitor pelo perfil bibliotecário; as operações próprias desse perfil serão integradas nas próximas etapas.
+
+As contas de demonstração devem ser usadas em ambiente local de avaliação.
 
 A configuração padrão é apenas para desenvolvimento local. O .env.example lista as variáveis aceitas; o Django não carrega esse arquivo automaticamente. Para usar uma cópia .env pelo uv, executar uv run --env-file .env python manage.py runserver. Não reutilizar a chave de desenvolvimento em uma publicação.

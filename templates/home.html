@@ -7,6 +7,9 @@
   {% if user.is_authenticated %}
     <p>Olá, {{ user.get_short_name }}. Você entrou no Estante.</p>
     <p class="account-label">Seu perfil: {{ user.get_role_display }}</p>
+    {% if user.role == 'reader' %}
+      <a class="button" href="{% url 'loans:my_loans' %}">Ver meus empréstimos</a>
+    {% endif %}
   {% else %}
     <p>Crie sua conta de leitor para acessar o sistema da biblioteca.</p>
     <div class="actions">

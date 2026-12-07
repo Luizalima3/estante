@@ -29,3 +29,13 @@ Prompt:
 > Agora os testes e as migrations
 
 Resultado: validado após a instalação das dependências. Os 28 testes passaram com --shuffle e a cobertura da base atual foi de 100%. A migration inicial está aplicada, não há alterações de modelos sem migration e o uv.lock real corresponde ao pyproject.toml. Aceitos ajustes de formatação do Ruff em dois arquivos. O registro da execução está em docs/VALIDACAO_H1.md; Docker e pipeline ainda não fazem parte desta entrega.
+
+## 2026-12-07 - José - consulta e renovação dos próprios empréstimos
+
+Prompt:
+> Podemos adiantar minha parte agor?
+
+Complemento, ao confirmar se os modelos já haviam sido iniciados fora do GitHub:
+> Ainda não; pode preparar a base mínima.
+
+Resultado: aceito com a base mínima Book/Loan para implementar H4 e H5. A consulta é restrita ao leitor; a renovação acrescenta sete dias ao vencimento existente, apenas uma vez, e confere autorização, atraso, devolução e alteração concorrente. Foram incluídos migrations geradas pelo Django, testes e um comando de dados de demonstração que preserva registros existentes. O plano usado está em docs/PLANO_H4_H5.md; o contrato de integração está em docs/CONTRATO_MODELOS.md. A suíte completa passou com 68 testes e 100% de cobertura da base atual. Não foi incluída distribuição de tarefas por integrante.
