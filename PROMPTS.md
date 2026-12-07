@@ -29,3 +29,11 @@ Prompt:
 > Agora os testes e as migrations
 
 Resultado: validado após a instalação das dependências. Os 28 testes passaram com --shuffle e a cobertura da base atual foi de 100%. A migration inicial está aplicada, não há alterações de modelos sem migration e o uv.lock real corresponde ao pyproject.toml. Aceitos ajustes de formatação do Ruff em dois arquivos. O registro da execução está em docs/VALIDACAO_H1.md; Docker e pipeline ainda não fazem parte desta entrega.
+
+## 2026-12-06 - Felipe - configuração da esteira de qualidade e pipeline CI
+
+Prompt:
+> Configurar a esteira de qualidade (pre-commit) e o pipeline no GitHub Actions sobre a base atual do repositório, sem conflitar com o código de H1 já entregue.
+
+Resultado: aceito com ajustes — adicionado `pre-commit` ao grupo `dev` no `pyproject.toml` (com `uv.lock` atualizado), criado `.pre-commit-config.yaml` com `ruff-check --fix`, `ruff-format`, `pip-audit` (`args: ["."]`), `conventional-pre-commit` em `commit-msg` e hooks locais do Django e cobertura. O hook de cobertura foi ajustado para usar `uv run python -c` em vez de `bash -c` para funcionar tanto em Windows PowerShell quanto no Linux do CI. Criado `.github/workflows/ci.yml` validando lock, Conventional Commits no intervalo de push/PR, `pre-commit run --all-files` e publicação da cobertura. Todos os 6 hooks passaram em `uv run pre-commit run --all-files`. Detalhes em `docs/ESTEIRA_CI.md`.
+
