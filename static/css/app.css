@@ -390,6 +390,27 @@ select {
   margin:0;
 }
 
+.search-form {
+  display:flex;
+  gap:12px;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+
+.search-form label {
+  margin:0;
+}
+
+.search-form input {
+  max-width:340px;
+}
+
+.empty-search {
+  padding:14px 0;
+  font-size:15px;
+}
+
 .button.small {
   padding:7px 12px;
   font-size:13px;

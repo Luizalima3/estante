@@ -2,6 +2,13 @@
 
 Registrar a data, o integrante, o prompt que gerou conteúdo aproveitado e o resultado efetivo da revisão. Não transcrever conversas inteiras nem incluir credenciais.
 
+## 2026-12-08 - Maria Luiza - busca e disponibilidade (H2/H3)
+
+Prompt:
+> Pode seguir com a busca e a disponibilidade dos livros, H2 e H3. Só exige login para buscar e reaproveita o mixin de bibliotecário que já existe, sem duplicar.
+
+Resultado: código gerado pela IA e revisado por mim. Criados catalog/views.py (busca por title__icontains ou author__icontains, case-insensitive, com login obrigatório e paginação), catalog/urls.py, o template catalog/book_list.html com a mensagem "Nenhum livro encontrado" e a coluna de disponíveis calculada por available_copies (sem contador persistido), link Acervo na navegação e CSS do formulário de busca. Mixin de bibliotecário não foi necessário nesta parte, pois a busca é aberta a qualquer usuário autenticado. Testes em catalog/tests/unit/test_search.py e integration/test_book_search.py, incluindo o caso anônimo redirecionado para login. Suíte completa passou com 96 testes, 100% de cobertura (466 instruções), ruff, django check, migrations e os 6 hooks do pre-commit verdes. uv não estava no PATH do Windows e foi instalado via pip para executar a validação. Plano registrado em docs/PLANO_CATALOGO_LAYOUT_DOCKER.md.
+
 ## 2026-12-07 - José - integração das entregas
 
 Prompts:

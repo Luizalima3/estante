@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Acervo | Estante{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Acervo</p>
+    <h1>Livros da biblioteca</h1>
+    <p class="subtitle">Busque pelo título ou pelo autor.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <form method="get" action="{% url 'catalog:book_search' %}" class="search-form">
+    <label for="id_q">Buscar livro</label>
+    <input type="search" id="id_q" name="q" value="{{ query }}" placeholder="Ex.: Machado">
+    <button class="button" type="submit">Buscar</button>
+  </form>
+
+  {% if query and not page_obj.object_list %}
+    <p class="muted empty-search">
+      Nenhum livro encontrado para “{{ query }}”.
+      Confira a grafia ou busque por outra parte do título ou do autor.
+    </p>
+  {% elif page_obj.object_list %}
+    {% if query %}
+      <p class="muted">Resultados para “{{ query }}”.</p>
+    {% endif %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Livro</th>
+            <th>Autor</th>
+            <th>Disponíveis</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in page_obj.object_list %}
+            <tr>
+              <td><strong>{{ book.title }}</strong></td>
+              <td>{{ book.author }}</td>
+              <td>
+                {% if book.available_copies > 0 %}
+                  <span class="badge ok">
+                    {{ book.available_copies }} de {{ book.total_copies }}
+                  </span>
+                {% else %}
+                  <span class="badge danger">
+                    0 de {{ book.total_copies }}
+                  </span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+      <p class="muted">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+      </p>
+    {% endif %}
+  {% else %}
+    <p class="muted">O acervo ainda não tem livros cadastrados.</p>
+  {% endif %}
+</section>
+{% endblock %}

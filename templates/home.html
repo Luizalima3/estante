@@ -6,6 +6,7 @@
   <h1>Boas histórias começam<br>em uma estante.</h1>
   {% if user.is_authenticated %}
     <p>Olá, {{ user.get_short_name }}. Você entrou no Estante.</p>
+    <a class="button secondary" href="{% url 'catalog:book_search' %}">Buscar livros no acervo</a>
     <p class="account-label">Seu perfil: {{ user.get_role_display }}</p>
     {% if user.role == 'reader' %}
       <a class="button" href="{% url 'loans:my_loans' %}">Ver meus empréstimos</a>
