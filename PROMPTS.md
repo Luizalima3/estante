@@ -2,6 +2,13 @@
 
 Registrar a data, o integrante, o prompt que gerou conteúdo aproveitado e o resultado efetivo da revisão. Não transcrever conversas inteiras nem incluir credenciais.
 
+## 2026-12-08 - Maria Luiza - Docker Compose
+
+Prompt:
+> Pode seguir com o Docker agora.
+
+Resultado: código gerado pela IA e revisado por mim. Criados Dockerfile (python:3.12-slim com uv sincronizando uv.lock --locked, sem alterar pyproject.toml nem uv.lock), docker-compose.yml (porta 8000, migrate + seed_estante + seed_reader_demo idempotentes antes do servidor, variáveis SECRET_KEY/DEBUG/ALLOWED_HOSTS funcionais sem .env) e .dockerignore excluindo db.sqlite3, .venv e .git. O banco passou a aceitar caminho por DJANGO_SQLITE_PATH em config/settings.py, com /app/data/db.sqlite3 em volume persistente no Compose; fora do Docker nada muda. .env.example atualizado. Seção Docker adicionada ao README com a porta 8000. Testes unitários do caminho do banco em catalog/tests/unit/test_sqlite_path.py. Suíte com 113 testes, 100% de cobertura (503 instruções). IMPORTANTE: Docker não está instalado nesta máquina (nem Docker Desktop nem WSL2 com kernel), então o build e o docker compose up NÃO foram executados por mim; a validação em clone limpo com docker compose build --no-cache e up, abrindo localhost:8000 com as contas do README, ficou como verificação obrigatória para quem tiver Docker na equipe, idealmente em outra máquina.
+
 ## 2026-12-08 - Maria Luiza - cadastro e edição de livros (H6)
 
 Prompt:

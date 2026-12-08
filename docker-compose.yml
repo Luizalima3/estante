@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SECRET_KEY: estante-docker-compose-local
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,[::1],0.0.0.0
+      DJANGO_SQLITE_PATH: /app/data/db.sqlite3
+    volumes:
+      - sqlite_data:/app/data
+    command: >
+      sh -c "mkdir -p /app/data &&
+             uv run python manage.py migrate &&
+             uv run python manage.py seed_estante &&
+             uv run python manage.py seed_reader_demo &&
+             uv run python manage.py runserver 0.0.0.0:8000"
+
+volumes:
+  sqlite_data:
