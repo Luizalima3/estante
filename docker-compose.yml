@@ -5,7 +5,7 @@ services:
       - "8000:8000"
     environment:
       DJANGO_SECRET_KEY: estante-docker-compose-local
-      DJANGO_DEBUG: "0"
+      DJANGO_DEBUG: "1"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,[::1],0.0.0.0
       DJANGO_SQLITE_PATH: /app/data/db.sqlite3
     volumes:
