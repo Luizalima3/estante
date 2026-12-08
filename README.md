@@ -16,6 +16,8 @@ Trabalho final da disciplina de Rapid Application Development (RAD), Tecnólogo 
 
 Documento de proposta aprovado: [Proposta do Estante](https://docs.google.com/document/d/1znie3VcopI_trMqjv8hiiJ2V90iyBxGLUQKxv4c1AJw/edit).
 
+**Histórias não implementadas:** nenhuma — todas as dez histórias de usuário da proposta (**H1 a H10**) estão implementadas e integradas na `main`.
+
 ## Usuários e o que cada um pode fazer
 
 | Papel | O que pode fazer |
@@ -78,18 +80,49 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 - [Plano de integração das entregas](docs/PLANO_INTEGRACAO.md).
 - [Validação da integração e compatibilidade do banco](docs/VALIDACAO_INTEGRACAO.md).
 - [Esteira de qualidade e CI](docs/ESTEIRA_CI.md).
+- [Plano técnico de empréstimos, devoluções, atrasados e dados iniciais (H7–H10)](docs/PLANO_LOANS.md).
 - [Plano de catálogo, layout e Docker](docs/PLANO_CATALOGO_LAYOUT_DOCKER.md).
 - [Validação de catálogo, layout e Docker](docs/VALIDACAO_CATALOGO_DOCKER.md).
+- [Validação local com Docker em cópia nova](docs/VALIDACAO_DOCKER_JOSE.md).
 - [Registro de prompts relevantes](PROMPTS.md).
 - [Orientações de desenvolvimento para assistentes](AGENTS.md).
 
 ## Status
 
-H1–H10 implementadas e integradas: cadastro e login, busca no acervo por título ou autor, disponibilidade por exemplar, consulta e renovação dos próprios empréstimos, cadastro e edição de livros pelo bibliotecário, registro e devolução, consulta da situação do leitor e listagem de atrasados. A suíte integrada possui **113 testes** (36 unitários e 77 de integração), passando com --shuffle, e cobertura de **100%** (503 instruções, 0 não cobertas).
+- **Histórias:** todas as dez histórias (**H1–H10**) estão implementadas e integradas na `main`: cadastro e login, busca no acervo por título ou autor, disponibilidade por exemplar, consulta e renovação dos próprios empréstimos, cadastro e edição de livros pelo bibliotecário, registro e devolução, consulta da situação do leitor e listagem de atrasados.
+- **Testes e cobertura:** a suíte integrada possui **113 testes** (36 unitários e 77 de integração), passando com `--shuffle` e sem testes pulados, com cobertura de **100%** (503 instruções, 0 não cobertas).
+- **Migrations e dependências:** migrations de `accounts`, `catalog` e `loans` aplicadas sem pendências (`makemigrations --check`), `uv.lock` coerente com `pyproject.toml`, e `ruff check`, `ruff format --check` e os 6 hooks locais do `pre-commit` aprovados.
+- **Docker Compose:** validado em cópia nova do repositório (`docker compose up` na porta `8000`, com migrations, seeds automáticos, CSS carregando e persistência do SQLite confirmada após reinício do contêiner). Detalhes em [docs/VALIDACAO_DOCKER_JOSE.md](docs/VALIDACAO_DOCKER_JOSE.md).
+- **Pipeline no GitHub Actions:** validado e **verde** na `main` (eventos de `push` e `pull_request`), executando conferência de `uv.lock`, validação de mensagens de commit, `pre-commit run --all-files`, testes com `--shuffle` e publicação do relatório/artefato de cobertura.
 
-As migrations de contas, livros e empréstimos estão aplicadas, sem alterações de modelos sem migration. O uv.lock corresponde ao pyproject.toml, e Ruff check, Ruff format --check e os 6 hooks locais do pre-commit passaram nesta revisão.
+## Cinco histórias da demonstração
 
-O Docker Compose está configurado (porta 8000, migrations e seeds automáticos, banco em volume persistente), mas não foi executado nesta máquina: Docker não está instalado. A validação em clone limpo e a execução remota do GitHub Actions continuam pendentes, após push/PR. O que foi executado, os números obtidos e os bloqueios estão em [docs/VALIDACAO_CATALOGO_DOCKER.md](docs/VALIDACAO_CATALOGO_DOCKER.md); os resultados anteriores de cada entrega permanecem nos respectivos relatórios.
+Para a apresentação (20 minutos), o grupo demonstra de ponta a ponta as cinco histórias abaixo (além de estar preparado para demonstrar qualquer outra das dez histórias caso solicitado):
+
+1. **H2** — Busca de livros por título ou autor no acervo (`/livros/`).
+2. **H3** — Visualização da quantidade de exemplares disponíveis calculada dinamicamente a partir dos empréstimos em aberto.
+3. **H7** — Registro de empréstimo pelo bibliotecário (`/emprestimos/novo/`), acompanhado da demonstração ao vivo da **recusa** quando o livro não possui exemplar disponível (*Vidas Secas*, 0 disponíveis), exibindo a mensagem de bloqueio na tela.
+4. **H4** — Consulta exclusiva dos próprios empréstimos pelo leitor (`/emprestimos/meus/`), com destaque para empréstimos atrasados.
+5. **H5** — Renovação de empréstimo pelo leitor por mais 7 dias (uma única vez, antes do atraso).
+
+## Esteira de qualidade e pipeline no GitHub (CI)
+
+O repositório utiliza `.pre-commit-config.yaml` com `default_install_hook_types: [pre-commit, commit-msg]`, garantindo a instalação automática dos dois estágios ao rodar `uv run pre-commit install --install-hooks`:
+
+- **Formatação e lint:** `ruff-check --fix` e `ruff-format` (`astral-sh/ruff-pre-commit`).
+- **Auditoria de dependências (`pip-audit`):** configurada com `args: ["."]`. Optamos por `args: ["."]` para auditar diretamente o `pyproject.toml` do projeto sem manter um arquivo `requirements-audit.txt` paralelo no repositório, evitando dessincronização entre entregas concorrentes da equipe.
+- **Conventional Commits:** `conventional-pre-commit` no estágio `commit-msg`.
+- **Hooks locais:** `manage.py check`, `manage.py makemigrations --check` e `coverage run manage.py test --shuffle` seguido de `coverage report` (barreira `fail_under = 95` e exclusões da especificação em `[tool.coverage]` no `pyproject.toml`).
+
+### Como o pipeline valida as mensagens de commit
+
+Como `pre-commit run --all-files` executa apenas os hooks de arquivo (e não o estágio `commit-msg`), o workflow `.github/workflows/ci.yml` (acionado em `push` e `pull_request` com `fetch-depth: 0`) adiciona um passo dedicado antes da esteira:
+
+1. Determina o intervalo de revisões recebidas no evento (`base..head` em `pull_request`; `before..after` em `push`, ou a partir do `merge-base` com `origin/main` quando uma branch nova é publicada).
+2. Lista os commits não-merge do intervalo com `git rev-list --no-merges`.
+3. Extrai a mensagem completa de cada commit com `git log -1 --pretty=%B` para um arquivo temporário e valida com `uv run pre-commit run conventional-pre-commit --hook-stage commit-msg --commit-msg-filename <arquivo>`.
+
+**Ressalva histórica:** o commit antigo `27fbd23` (`"Update team member names in README.md"`), realizado diretamente pela interface web antes da configuração da esteira (PR #3), ficou fora do padrão Conventional Commits. Conforme a orientação de não reescrever o histórico após 16/11 (sem `force-push`), esse commit foi preservado intacto; desde a ativação da esteira e do CI, todos os novos commits do intervalo de cada `push` e `pull_request` são validados automaticamente.
 
 ## Executar com Docker Compose
 

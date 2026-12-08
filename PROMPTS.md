@@ -96,3 +96,11 @@ Resultado: aceito com ajustes — criados os modelos `catalog.Book` (disponibili
 Prompts: "Vamos instalar o Docker, é simples?", "Veio sem css" e relato da falha no teste do caminho do banco.
 
 Resultado: corrigidas as pastas copiadas no Dockerfile, habilitado CSS na demonstração local e isolada a configuração de ambiente nos testes. Após reproduzir a falha, os 113 testes passaram com a mesma semente e cobertura de 100%. Evidências e limites em docs/VALIDACAO_DOCKER_JOSE.md.
+
+## 2026-12-08 - Felipe - atualização final do README (status, demonstração e validação de commits no CI)
+
+Prompt:
+> Atualizar o README.md para refletir a validação concluída de Docker e CI na main, listar explicitamente as cinco histórias da demonstração (H2, H3, H7, H4 e H5), explicar como o pipeline valida as mensagens de commit e registrar a ressalva histórica do commit 27fbd23 sem reescrever o histórico.
+
+Resultado: aceito — atualizado `README.md` com todos os itens da seção 10 (indicação de que nenhuma das 10 histórias ficou de fora, status atualizado com Docker validado em cópia nova e CI verde na `main`, lista das cinco histórias da demonstração, justificativa do `pip-audit` com `args: ["."]`, explicação da validação de Conventional Commits no workflow e registro transparente da ressalva do commit `27fbd23` preservado sem `force-push`). Validado com `pre-commit run --all-files`.
+
