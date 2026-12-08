@@ -89,6 +89,23 @@ As migrations de contas, livros e empréstimos estão aplicadas, sem alteraçõe
 
 H2, H3 e H6 ainda dependem das telas de busca, disponibilidade no acervo e cadastro de livros. O cálculo de disponibilidade já existe no modelo Book. Docker permanece pendente. As configurações de pre-commit e GitHub Actions foram integradas; a execução completa da esteira nesta versão ainda precisa ser confirmada após instalar as novas dependências e publicar a branch. Os resultados anteriores de cada entrega estão nos respectivos relatórios.
 
+## Executar com Docker Compose
+
+Em uma máquina limpa, com Docker instalado, na raiz do projeto:
+
+```powershell
+docker compose up
+```
+
+O comando constrói a imagem, aplica as migrations e carrega os dados de demonstração (`seed_estante` e `seed_reader_demo`, ambos idempotentes) automaticamente. Não é preciso criar `.env` nem executar nenhum passo manual.
+
+- **Porta:** o sistema sobe em `http://localhost:8000` (porta 8000 do contêiner publicada na 8000 da máquina).
+- **Banco:** SQLite gravado em volume persistente (`/app/data/db.sqlite3`), preservado entre execuções do Compose.
+- **Segunda execução:** os seeds detectam os dados existentes e não duplicam contas, livros ou empréstimos.
+- Para parar: `Ctrl+C`; para remover contêineres e rede preservando o banco: `docker compose down`.
+
+As contas de demonstração estão listadas na seção "Dados e contas de demonstração".
+
 ## Executar e validar a aplicação
 
 Com Python 3.12 ou superior e uv instalados, na raiz do projeto:

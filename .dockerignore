@@ -1,0 +1,17 @@
+db.sqlite3
+*.sqlite3
+.venv
+.git
+.gitignore
+__pycache__
+*.pyc
+.env
+.pytest_cache
+.ruff_cache
+htmlcov
+.coverage
+coverage.xml
+coverage-report.txt
+Dockerfile
+docker-compose.yml
+.dockerignore
