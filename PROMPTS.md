@@ -2,6 +2,20 @@
 
 Registrar a data, o integrante, o prompt que gerou conteúdo aproveitado e o resultado efetivo da revisão. Não transcrever conversas inteiras nem incluir credenciais.
 
+## 2026-12-08 - Maria Luiza - documentação e validação final da parte de catálogo
+
+Prompt:
+> Revisa a minha entrega de catálogo, layout e Docker e fecha a documentação: falta o plano usado, o relatório de validação e o README atualizado. Segue o que está em AGENTS.md e, se algum teste não passar com --shuffle, corrige antes de registrar os resultados.
+
+Resultado: código e documentação gerados pela IA e revisados por mim. Faltavam, na branch `feat/livros-cadastro`, o plano usado em `docs/PLANO_CATALOGO_LAYOUT_DOCKER.md`, o registro do prompt de H2/H3, o relatório com o que foi executado e o README atualizado (o status ainda dizia 93 testes e H2/H3/H6 e Docker pendentes). Ao validar de verdade, `catalog/tests/unit/test_sqlite_path.py` falhou com a semente `--shuffle 5709384634`: o runner do Django troca `DATABASES["default"]["NAME"]` pelo banco em memória e o módulo de settings já estava carregado. O teste passou a recarregar o módulo antes de conferir o caminho, ficando independente da ordem. Executados: uv lock --check, uv sync --locked, django check, makemigrations --check, migrate, coverage run manage.py test --shuffle (113 testes, 36 unitários e 77 de integração), coverage report (100%, 503 instruções), ruff check, ruff format --check e os 6 hooks do pre-commit; também verificadas as sementes fixas 5709384634 e 1. Docker não está instalado nesta máquina, então build/up e a prova em clone limpo seguem pendentes e registrados como tal. Evidências em docs/VALIDACAO_CATALOGO_DOCKER.md e README atualizado.
+
+## 2026-12-08 - Maria Luiza - busca e disponibilidade (H2/H3)
+
+Prompt:
+> Pode seguir com a busca e a disponibilidade dos livros, H2 e H3. Só exige login para buscar e reaproveita o mixin de bibliotecário que já existe, sem duplicar.
+
+Resultado: código gerado pela IA e revisado por mim. Criados catalog/views.py (busca por title__icontains ou author__icontains, case-insensitive, com login obrigatório e paginação), catalog/urls.py, o template catalog/book_list.html com a mensagem "Nenhum livro encontrado" e a coluna de disponíveis calculada por available_copies (sem contador persistido), link Acervo na navegação e CSS do formulário de busca. Mixin de bibliotecário não foi necessário nesta parte, pois a busca é aberta a qualquer usuário autenticado. Testes em catalog/tests/unit/test_search.py e integration/test_book_search.py, incluindo o caso anônimo redirecionado para login. Suíte completa passou com 96 testes, 100% de cobertura (466 instruções), ruff, django check, migrations e os 6 hooks do pre-commit verdes. uv não estava no PATH do Windows e foi instalado via pip para executar a validação. Plano registrado em docs/PLANO_CATALOGO_LAYOUT_DOCKER.md.
+
 ## 2026-12-08 - Maria Luiza - Docker Compose
 
 Prompt:

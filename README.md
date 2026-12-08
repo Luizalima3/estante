@@ -78,16 +78,18 @@ Django 5.2 com templates Django (sem front-end separado), Python 3.12, SQLite, u
 - [Plano de integração das entregas](docs/PLANO_INTEGRACAO.md).
 - [Validação da integração e compatibilidade do banco](docs/VALIDACAO_INTEGRACAO.md).
 - [Esteira de qualidade e CI](docs/ESTEIRA_CI.md).
+- [Plano de catálogo, layout e Docker](docs/PLANO_CATALOGO_LAYOUT_DOCKER.md).
+- [Validação de catálogo, layout e Docker](docs/VALIDACAO_CATALOGO_DOCKER.md).
 - [Registro de prompts relevantes](PROMPTS.md).
 - [Orientações de desenvolvimento para assistentes](AGENTS.md).
 
 ## Status
 
-H1, H4, H5 e H7–H10 implementadas e integradas: cadastro e login, consulta dos próprios empréstimos, renovação, registro e devolução pelo bibliotecário, consulta da situação do leitor e listagem de atrasados. A suíte integrada possui **93 testes** (27 unitários e 66 de integração), passando com --shuffle, e cobertura de **100%** (447 instruções, 0 não cobertas).
+H1–H10 implementadas e integradas: cadastro e login, busca no acervo por título ou autor, disponibilidade por exemplar, consulta e renovação dos próprios empréstimos, cadastro e edição de livros pelo bibliotecário, registro e devolução, consulta da situação do leitor e listagem de atrasados. A suíte integrada possui **113 testes** (36 unitários e 77 de integração), passando com --shuffle, e cobertura de **100%** (503 instruções, 0 não cobertas).
 
-As migrations de contas, livros e empréstimos estão aplicadas, sem alterações de modelos sem migration. O uv.lock corresponde ao pyproject.toml, e Ruff check e Ruff format --check passaram.
+As migrations de contas, livros e empréstimos estão aplicadas, sem alterações de modelos sem migration. O uv.lock corresponde ao pyproject.toml, e Ruff check, Ruff format --check e os 6 hooks locais do pre-commit passaram nesta revisão.
 
-H2, H3 e H6 ainda dependem das telas de busca, disponibilidade no acervo e cadastro de livros. O cálculo de disponibilidade já existe no modelo Book. Docker permanece pendente. As configurações de pre-commit e GitHub Actions foram integradas; a execução completa da esteira nesta versão ainda precisa ser confirmada após instalar as novas dependências e publicar a branch. Os resultados anteriores de cada entrega estão nos respectivos relatórios.
+O Docker Compose está configurado (porta 8000, migrations e seeds automáticos, banco em volume persistente), mas não foi executado nesta máquina: Docker não está instalado. A validação em clone limpo e a execução remota do GitHub Actions continuam pendentes, após push/PR. O que foi executado, os números obtidos e os bloqueios estão em [docs/VALIDACAO_CATALOGO_DOCKER.md](docs/VALIDACAO_CATALOGO_DOCKER.md); os resultados anteriores de cada entrega permanecem nos respectivos relatórios.
 
 ## Executar com Docker Compose
 
@@ -118,12 +120,15 @@ uv run --locked python manage.py makemigrations --check
 uv run --locked python manage.py migrate
 uv run --locked coverage run manage.py test --shuffle
 uv run --locked coverage report
+uv run --locked pre-commit run --all-files
 uv run --locked python manage.py runserver
 ```
 
 O comando uv sync --locked instala as versões já registradas no uv.lock. Ao alterar dependências com uv, incluir o lock atualizado no mesmo commit.
 
 - Início: http://127.0.0.1:8000/
+- Acervo e busca: http://127.0.0.1:8000/livros/ (ou `?q=termo`)
+- Cadastrar livro (bibliotecário): http://127.0.0.1:8000/livros/novo/
 - Cadastro: http://127.0.0.1:8000/contas/cadastro/
 - Login: http://127.0.0.1:8000/contas/entrar/
 - Meus empréstimos: http://127.0.0.1:8000/emprestimos/meus/
@@ -153,6 +158,8 @@ uv run --locked python manage.py seed_reader_demo
 O comando cria cinco livros e cinco empréstimos: aberto, atrasado, já renovado, devolvido e um empréstimo do outro leitor. Ele não redefine as senhas, os papéis ou o estado dos empréstimos já existentes. Se uma conta de demonstração existir com papel incompatível, o comando interrompe e reverte as criações feitas nessa execução.
 
 Entrar como leitor e abrir Meus empréstimos mostra somente os quatro registros desse leitor. A renovação acrescenta sete dias ao vencimento existente e é permitida uma única vez, inclusive no dia do vencimento. Repetir a solicitação, tentar renovar empréstimo atrasado ou devolvido e enviar pedido sem permissão não modifica o empréstimo. A navegação separa as operações de leitor e bibliotecário, com autorização no servidor.
+
+Para demonstrar busca, disponibilidade e cadastro, entrar com qualquer uma das contas e abrir /livros/: o campo Buscar filtra por trecho do título ou do autor, e cada linha mostra "disponíveis X de Y" calculado a partir dos empréstimos em aberto. O bibliotecário também vê "Cadastrar livro" na navegação e "Editar" no acervo; informar zero exemplares é recusado sem salvar. Usuários anônimos são redirecionados para o login e leitores não alteram o acervo.
 
 Para demonstrar também registro, devolução, disponibilidade e as três recusas, usar:
 
