@@ -2,6 +2,13 @@
 
 Registrar a data, o integrante, o prompt que gerou conteúdo aproveitado e o resultado efetivo da revisão. Não transcrever conversas inteiras nem incluir credenciais.
 
+## 2026-12-08 - Maria Luiza - cadastro e edição de livros (H6)
+
+Prompt:
+> Pode seguir com o cadastro e a edição de livros, H6. Reaproveita o mixin de bibliotecário que já existe.
+
+Resultado: código gerado pela IA e revisado por mim. Criados catalog/forms.py (BookForm com total_copies mínimo 1 validado no form e já garantido pelo modelo e pela constraint do banco), views book_create e book_edit restritas a bibliotecário, template catalog/book_form.html, links de cadastrar e editar na navegação e no acervo, e o decorator librarian_required no catalog/views.py seguindo o padrão do mixin de loans.views.staff. Quantidade zero ou negativa é recusada sem salvar nada. O mixin original de loans não foi alterado; reutilizei apenas o padrão para não importar um módulo de outra app. Testes em catalog/tests/unit/test_book_form.py e integration/test_book_admin.py, incluindo leitor e anônimo recusados com conferência do banco, edição mantendo disponibilidade coerente e POST sem CSRF bloqueado. Como este PR parte da main sem o PR de busca ainda mesclado, incluí nesta branch o include de catalog.urls em config/urls.py e os testes de busca do PR anterior para a suíte completa fechar cobertura; o merge une as duas versões. Suíte com 111 testes passando com --shuffle, 100% de cobertura (503 instruções), ruff, django check, migrations e os 6 hooks do pre-commit verdes.
+
 ## 2026-12-07 - José - integração das entregas
 
 Prompts:

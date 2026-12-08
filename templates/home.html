@@ -12,6 +12,7 @@
     {% endif %}
     {% if user.role == 'librarian' %}
       <div class="actions">
+        <a class="button" href="{% url 'catalog:book_create' %}">Cadastrar livro</a>
         <a class="button" href="{% url 'loans:staff_create' %}">Registrar empréstimo</a>
         <a class="button secondary" href="{% url 'loans:staff_list' %}">Gerenciar empréstimos</a>
         <a class="button secondary" href="{% url 'loans:staff_overdue' %}">Lista de atrasados</a>

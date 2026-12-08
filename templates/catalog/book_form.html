@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_create %}Cadastrar livro{% else %}Editar livro{% endif %} | Estante{% endblock %}
+{% block content %}
+<section class="card card-wide">
+  <h1>{% if is_create %}Cadastrar livro{% else %}Editar livro{% endif %}</h1>
+  {% if not is_create %}
+    <p class="subtitle">
+      {{ book.available_copies }} de {{ book.total_copies }} exemplares disponíveis.
+    </p>
+  {% endif %}
+  <form method="post" action="{% if is_create %}{% url 'catalog:book_create' %}{% else %}{% url 'catalog:book_edit' book.pk %}{% endif %}" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+      <button class="button" type="submit">{% if is_create %}Cadastrar{% else %}Salvar alterações{% endif %}</button>
+      <a class="button secondary" href="{% url 'catalog:book_search' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
