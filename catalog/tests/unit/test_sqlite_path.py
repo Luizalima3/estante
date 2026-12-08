@@ -1,33 +1,27 @@
+import os
 from pathlib import Path
+from runpy import run_path
+from unittest.mock import patch
 
 from django.test import SimpleTestCase
+
+SETTINGS_FILE = Path(__file__).resolve().parents[3] / "config" / "settings.py"
 
 
 class DatabasePathTests(SimpleTestCase):
     def test_caminho_padrao_do_banco_e_db_sqlite3_na_raiz(self):
-        # O runner de testes troca NAME pelo banco em memória; recarregar o
-        # módulo devolve o valor declarado em config/settings.py.
-        import importlib
+        with patch.dict(os.environ):
+            os.environ.pop("DJANGO_SQLITE_PATH", None)
+            config = run_path(str(SETTINGS_FILE))
 
-        from config import settings as settings_module
-
-        reloaded = importlib.reload(settings_module)
         self.assertEqual(
-            reloaded.DATABASES["default"]["NAME"],
-            str(Path(reloaded.BASE_DIR) / "db.sqlite3"),
+            config["DATABASES"]["default"]["NAME"],
+            str(config["BASE_DIR"] / "db.sqlite3"),
         )
 
     def test_variavel_de_ambiente_ajusta_o_caminho_do_banco(self):
-        import importlib
-        import os
-
-        from config import settings as settings_module
-
         custom = "/app/data/db.sqlite3"
-        os.environ["DJANGO_SQLITE_PATH"] = custom
-        try:
-            reloaded = importlib.reload(settings_module)
-            self.assertEqual(reloaded.DATABASES["default"]["NAME"], custom)
-        finally:
-            del os.environ["DJANGO_SQLITE_PATH"]
-            importlib.reload(settings_module)
+        with patch.dict(os.environ, {"DJANGO_SQLITE_PATH": custom}):
+            config = run_path(str(SETTINGS_FILE))
+
+        self.assertEqual(config["DATABASES"]["default"]["NAME"], custom)

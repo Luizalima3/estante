@@ -15,7 +15,10 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY manage.py ./
-COPY accounts loans catalog config ./
+COPY accounts ./accounts
+COPY loans ./loans
+COPY catalog ./catalog
+COPY config ./config
 COPY templates ./templates
 COPY static ./static
 

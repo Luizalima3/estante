@@ -90,3 +90,9 @@ Prompt:
 > Implementar a parte do Felipe segundo a divisão da equipe: contratos de Book e Loan, serviços de empréstimo/devolução/atrasados (H7, H8, H9 e H10), telas do bibliotecário, comando de dados iniciais com contas e cenários das três recusas, e testes unitários e de integração.
 
 Resultado: aceito com ajustes — criados os modelos `catalog.Book` (disponibilidade calculada dinamicamente) e `loans.Loan` com migrations iniciais, serviços em `loans/services/lending.py`, views protegidas para bibliotecário em `loans/views/staff.py`, templates em `templates/loans/` e o comando idempotente `seed_estante`. Ajustadas linhas longas apontadas pelo Ruff em arquivos de teste. Suíte validada com 48 testes passando com `--shuffle`, 100% de cobertura (345 instruções, 0 não cobertas) e `pre-commit run --all-files` verde. Plano registrado em `docs/PLANO_LOANS.md`.
+
+## 2026-12-08 - José - validação com Docker
+
+Prompts: "Vamos instalar o Docker, é simples?", "Veio sem css" e relato da falha no teste do caminho do banco.
+
+Resultado: corrigidas as pastas copiadas no Dockerfile, habilitado CSS na demonstração local e isolada a configuração de ambiente nos testes. Após reproduzir a falha, os 113 testes passaram com a mesma semente e cobertura de 100%. Evidências e limites em docs/VALIDACAO_DOCKER_JOSE.md.
