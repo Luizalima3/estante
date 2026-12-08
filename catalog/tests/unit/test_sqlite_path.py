@@ -5,12 +5,16 @@ from django.test import SimpleTestCase
 
 class DatabasePathTests(SimpleTestCase):
     def test_caminho_padrao_do_banco_e_db_sqlite3_na_raiz(self):
-        # Import direto do módulo, sem o runner de testes sobrescrever.
+        # O runner de testes troca NAME pelo banco em memória; recarregar o
+        # módulo devolve o valor declarado em config/settings.py.
+        import importlib
+
         from config import settings as settings_module
 
+        reloaded = importlib.reload(settings_module)
         self.assertEqual(
-            settings_module.DATABASES["default"]["NAME"],
-            str(Path(settings_module.BASE_DIR) / "db.sqlite3"),
+            reloaded.DATABASES["default"]["NAME"],
+            str(Path(reloaded.BASE_DIR) / "db.sqlite3"),
         )
 
     def test_variavel_de_ambiente_ajusta_o_caminho_do_banco(self):
